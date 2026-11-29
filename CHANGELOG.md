@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0, 2026-11-29
+
+- Story cards are shorter. The planned stay sits beside the year and place. Each pressure is one line listing what meets it: the attribute, the items and the traits that ease it. Each sync point names what it needs in a few words, such as Methodical Dextrous Will 6. The best result, the antique find chance, the long notes on pressure and special equipment, and the line on the two kinds of stars are gone; the difference between guard and mend stars is in the tooltip of their sign.
+
 ## 0.16.0, 2026-11-29
 
 - The introduction at the top of the page now walks through the game in a few clauses, in all eight languages.

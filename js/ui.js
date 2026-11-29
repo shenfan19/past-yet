@@ -114,7 +114,21 @@ export function createUI(D, ctx, DEV = false) {
   });
   // the pressure channels of a story in words: the name of each channel and how hard it presses
   const pressureText = (chs) => Object.entries(chs).map(([c, lv]) => U.dispatch.channel_names[c] + ' ' + U.dispatch.channel_levels[lv]).join(' · ');
-  const reqHint = (req) => { const c = reqClauses(req); return c.length ? ` <span class="muted">${esc(U.stars.need.replace('{x}', c.join(U.stars.need_and)))}</span>` : ''; };
+  const reqHint = (req) => { const c = reqClauses(req); return c.length ? `${COLON}<span class="muted">${esc(U.stars.need.replace('{x}', c.join(U.stars.need_and)))}</span>` : ''; };
+  // What meets each pressure of a story, one line to a channel: the attribute that carries it, then the items and the traits that take a level off it.
+  // It is read from the config, the item cards and the trait cards, so a new item or trait shows here without touching a story.
+  function pressureLines(id) {
+    const base = ctx.backend.pressureOf(id).base;
+    const R = D.get('config.body.resist');
+    const field = D.get('config.channels.trait_resist.field');
+    const traits = D.get('staff.traits');
+    return Object.entries(base).map(([c, lv]) => {
+      const items = Object.entries(D.get('items')).filter(([, it]) => it.playable && !it.retired && !it.implant && it.channels?.includes(c)).map(([k]) => T.items[k].name);
+      const eased = Object.keys(traits).filter((t) => traits[t][field]?.[c]).map((t) => T.traits[t]);
+      const by = [T.stats[R.by_channel[c] || R.attr], ...items, ...eased].join(SEP);
+      return `<li>${esc(U.dispatch.channel_names[c] + ' ' + U.dispatch.channel_levels[lv])}${COLON}<span class="muted">${esc(by)}</span></li>`;
+    }).join('');
+  }
   const statsLine = (stats) => D.get('staff.attributes').map((k) => `${T.stats[k]} ${r1(stats[k])}`).join(' · ');
   // what a trait does at the sync points, as percent per kind of point, for example persuading +35%
   const pointsText = (tr) => Object.entries(tr.points).map(([k, v]) => `${T.point_kinds[k]} +${Math.round(v * 100)}%`).join(SEP);
@@ -643,8 +657,6 @@ export function createUI(D, ctx, DEV = false) {
     const ideas = office.plotsFor(id).map((pid) => `<li>${esc(ET.plots[pid].name)}${U.fmt.paren.replace('{x}', esc(ET.plots[pid].character))}</li>`).join('');
     const head = `<div class="row sp"><h3>${esc(ET.name)}${!eraOpen(id) ? ' ' + hiddenChip() : ''}</h3><span class="muted">${esc(travelTime(ctx.backend.eraStay(id)))}</span></div>
       ${ET.story_prose ? ET.story_prose.opening.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('') : `<p class="muted">${esc(ET.blurb)}</p>`}<div class="muted">${esc(ET.protagonist)} · ${esc(ET.protagonist_role)}</div>
-      <div class="muted">${U.stars.best}${COLON}${starsHtml(ctx.S().stars[id] || 0, id)}</div>
-      <div class="muted">${(ctx.backend.maxStars(id) === 3 ? U.dispatch.find_chance : U.dispatch.find_chance_n.replace('{n}', String(ctx.backend.maxStars(id)))).replace('{p}', String(Math.round(ctx.backend.findOdds(id).p * 100)))}</div>
       <div class="sec">${U.stars.points}</div><ul class="sync">${ctx.era(id).raw.star_points.map((p) => `<li>☆ ${esc(ET.star_points[p.id])}</li>`).join('')}</ul>
       <div class="sec">${U.dispatch.ideas}</div><ul>${ideas}</ul>`;
     if (!done.length) return `<div class="lbox"><div class="lscroll pad" data-keep="placefile" style="max-height:${D.get('config.ui.box_h.story')}px">${head}<p class="muted" style="margin-top:8px">${U.archive.sealed}</p></div></div>`;
@@ -661,15 +673,13 @@ export function createUI(D, ctx, DEV = false) {
     const tags = catalogTags(id).map((t) => `<span class="chip">${esc(T.tags[t])}</span>`).join('');
     const opening = T.eras[ev.era]?.story_prose?.opening ?? c.story_prose?.opening ?? [c.story];
     return `<div class="lbox"><div class="lscroll pad" data-keep="placefile" style="max-height:${D.get('config.ui.box_h.story')}px">
-      <div class="row sp"><h3>${esc(c.name)}${own ? '' : ' ' + hiddenChip()}</h3><span class="muted">${esc(fmtYear(D, ev.year))} · ${esc(c.place)}</span></div>
+      <div class="row sp"><h3>${esc(c.name)}${own ? '' : ' ' + hiddenChip()}</h3><span class="muted">${esc(fmtYear(D, ev.year))} · ${esc(c.place)} · ${esc(travelTime(ev.era && ctx.era(ev.era) ? ctx.backend.eraStay(ev.era) : ctx.backend.lightStay(id)))}</span></div>
       <div>${tags}</div>
       ${opening.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}<div class="muted">${U.dispatch.character}${COLON}${esc(c.figure)}</div>
       <div class="muted">${U.dispatch.relic}${COLON}${D.get('antiques.antiques.' + relicId).kind === 'medium' ? esc(c.relic) : wl('antiques:' + relicId, c.relic)}${own ? ' · ' + U.dispatch.owned : ''}</div>
-      <div class="muted">${U.stars.best}${COLON}${starsHtml(ctx.S().stars[id] || 0, id)}</div>
-      <div class="muted">${(ctx.backend.maxStars(id) === 3 ? U.dispatch.find_chance : U.dispatch.find_chance_n.replace('{n}', String(ctx.backend.maxStars(id)))).replace('{p}', String(Math.round(ctx.backend.findOdds(id).p * 100)))}</div>
-      ${Object.keys(ctx.backend.pressureOf(id).base).length ? `<div class="muted">${U.dispatch.pressure}${COLON}${esc(pressureText(ctx.backend.pressureOf(id).base))}</div><p class="muted">${U.dispatch.pressure_hint}</p>` : ''}
-      ${ev.scene ? `<div class="sec">${U.stars.points}</div><ul class="sync">${ev.scene.points.map((p) => `<li>${p.guard ? '◇' : p.redeem ? '♡' : '☆'} ${esc(c.points[p.id])}${reqHint(p.req)}</li>`).join('')}</ul>${ev.regret || ev.scene.points.some((p) => p.guard) ? `<p class="muted">${U.stars.regret_note}</p>` : ''}<p class="muted">${U.dispatch.scene_hint}</p>` : ''}
-      <p class="muted" style="margin-top:8px">${esc(travelTime(ev.era && ctx.era(ev.era) ? ctx.backend.eraStay(ev.era) : ctx.backend.lightStay(id)))} · ${esc(ev.scene ? U.dispatch.scene_note : U.dispatch.small_story)}</p>${own ? tripsHtml(id) : ''}</div></div>`;
+      ${Object.keys(ctx.backend.pressureOf(id).base).length ? `<div class="sec">${U.dispatch.pressure}</div><ul class="sync">${pressureLines(id)}</ul>` : ''}
+      ${ev.scene ? `<div class="sec">${U.stars.points}</div><ul class="sync">${ev.scene.points.map((p) => `<li>${p.guard || p.redeem ? `<span${tip(U.stars.regret_note)}>${p.guard ? '◇' : '♡'}</span>` : '☆'} ${esc(c.points[p.id])}${reqHint(p.req)}</li>`).join('')}</ul>` : ''}
+      ${own ? tripsHtml(id) : ''}</div></div>`;
   }
 
   // ---------- home: the dispatch desk under the map ----------
