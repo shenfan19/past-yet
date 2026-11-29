@@ -4,7 +4,7 @@
 // The tour is read from the state of the game, not from a stored step: a step is the first one whose work is not yet done, so leaving a pop-up takes the
 // tour back to the step that opens it. It counts from where it began, so it can be shown again in a game already under way.
 // config.guide gives the order of the tips and their thresholds; the texts are ui.guide.tips in each language.
-import { staffName } from './narrate.js';
+import { staffName, staffTraits } from './narrate.js';
 
 export function createGuide(X) {
   const { D, ctx, T, U, esc, st, office } = X;
@@ -71,6 +71,23 @@ export function createGuide(X) {
       .map(([id]) => ({ id, grant: office.grantQuote(id).total })).sort((a, b) => b.grant - a.grant);
   }
   const placeOfAntique = (id) => { const an = D.get('antiques.antiques')[id]; return an.era || an.event; };
+  // an anchored antique can be released while nobody is away at its place and another place stays open, the rule of the antiques panel
+  function releasable(id) {
+    const s = S(), an = D.get('antiques.antiques')[id];
+    if (!an.era) return true;
+    return !s.dispatches.some((d) => !d.claimed && d.eraId === an.era) && s.locks.some((x) => x !== id && D.get('antiques.antiques')[x]?.era);
+  }
+  // the antique to raise funds with: the dearest that can go, a spare copy as it is or an anchored one once it is released
+  function toSell() {
+    const s = S();
+    const loose = sellable().map((x) => ({ ...x, anchored: false }));
+    const held = [...new Set(s.antiques)].filter((id) => { const an = D.get('antiques.antiques')[id]; return an && (an.era || an.event) && s.locks.includes(id) && !loose.some((x) => x.id === id) && releasable(id); })
+      .map((id) => ({ id, grant: office.grantQuote(id).total, anchored: true }));
+    return [...loose, ...held].sort((a, b) => b.grant - a.grant)[0] || null;
+  }
+  const sortedByGrant = () => st.sort.ants?.k === 'sell' && st.sort.ants.dir < 0;
+  // who the guide suggests as secretary: someone at the agency now, the founder last
+  const secretaryPick = () => office.hiredIds().filter((id) => !D.get('staff.staff')[id]?.dev_only && office.staffState(id) === 'ready').sort((a, b) => (a === S().founder?.id) - (b === S().founder?.id))[0] || null;
   // a new antique the player has not anchored or let go
   const found = () => S().antiques.find((id) => { const an = D.get('antiques.antiques')[id]; return an && (an.era || an.event) && !S().locks.includes(id) && !(S().autoAnchored || []).includes(id) && !seen('anchor:' + id); }) || null;
   // a place the player opened with the guide and has not been to yet
@@ -137,20 +154,35 @@ export function createGuide(X) {
     // ---------- the moments ----------
     low_funds: {
       on: () => office.lowFunds(),
+      // in the antiques panel the tip walks the sale: the spares in one go, or sort by the grant, release the dearest if it is anchored, transfer it
+      stage: () => {
+        if (office.spareOffers().length) return 'spares';
+        const pick = toSell();
+        if (!pick) return 'fire';
+        if (modal() !== 'antiques') return pick.anchored ? 'locked' : 'one';
+        if (!sortedByGrant()) return 'sort';
+        return S().locks.includes(pick.id) ? 'unlock' : 'sell';
+      },
       at: () => {
-        const sale = sellable();
-        if (modal() === 'antiques') return { el: (office.spareOffers().length && q('#modal [data-act=sellspares]')) || (sale[0] && q(`#modal [data-act=antsell][data-id="${CSS.escape(sale[0].id)}"]`)), final: true };
-        if (modal() === 'roster') return { el: q('#modal [data-act=fire]'), final: true };
+        const stage = TIPS.low_funds.stage(), pick = toSell();
+        const id = pick ? CSS.escape(pick.id) : '';
+        if (modal() === 'antiques') {
+          if (stage === 'spares') return { el: q('#modal [data-act=sellspares]'), final: true };
+          if (stage === 'sort') return { el: q('#modal [data-act=lsort][data-id="ants:sell"]'), final: false };
+          if (stage === 'unlock') return { el: q(`#modal [data-act=antlock][data-id="${id}"]`), final: false };
+          if (stage === 'sell') return { el: q(`#modal [data-act=antsell][data-id="${id}"]`), final: true };
+          return { el: null };
+        }
+        if (modal() === 'roster') return { el: stage === 'fire' ? q('#modal [data-act=fire]:not([disabled])') : null, final: true };
         if (modal()) return { el: null };
-        return { el: sale.length ? q('#panel-antiques') : q('#panel-roster'), final: false };
+        return { el: stage === 'fire' ? q('#panel-roster') : q('#panel-antiques'), final: false };
       },
       text: () => {
+        const stage = TIPS.low_funds.stage(), pick = toSell();
         const left = days(S().funds / Math.max(office.wageTotal(), 1));
-        const spares = office.spareOffers().reduce((a, o) => a + o.n * o.price, 0);
-        const sale = sellable();
-        if (spares) return fill('low_spares', { d: left, sum: Math.round(spares) });
-        if (sale.length) return fill('low_one', { d: left, name: T.antiques[sale[0].id].name, grant: Math.round(sale[0].grant) });
-        return fill('low_fire', { d: left, save: Math.round(office.wageOf(paidCount()) - office.wageOf(paidCount() - 1)) });
+        const vars = { d: left, sum: Math.round(office.spareOffers().reduce((a, o) => a + o.n * o.price, 0)), save: Math.round(office.wageOf(paidCount()) - office.wageOf(paidCount() - 1)) };
+        if (pick) Object.assign(vars, { name: T.antiques[pick.id].name, grant: Math.round(pick.grant), place: placeName(placeOfAntique(pick.id)) });
+        return fill('low_' + stage, vars);
       },
       repeat: true,
     },
@@ -178,8 +210,10 @@ export function createGuide(X) {
     },
     secretary: {
       on: () => paidCount() >= P.secretary_staff && !S().secretary,
-      at: () => (modal() === 'roster' ? { el: q('#modal [data-act=appoint]'), final: true } : { el: !modal() && q('#panel-roster'), final: false }),
-      text: () => fill('secretary', { n: paidCount() }),
+      at: () => (modal() === 'roster' ? { el: secretaryPick() && q(`#modal [data-act=appoint][data-id="${CSS.escape(secretaryPick())}"]`), final: true } : { el: !modal() && q('#panel-roster'), final: false }),
+      text: () => (modal() === 'roster' && secretaryPick()
+        ? fill('secretary_in', { name: staffName(D, secretaryPick()), perk: staffTraits(D, secretaryPick()).map((t) => X.traitPerk(t)).join(SEP) })
+        : fill('secretary', { n: paidCount() })),
     },
   };
   for (const id of G.order) if (!TIPS[id]) throw new Error('未知的指引提示 ' + id);

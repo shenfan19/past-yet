@@ -397,8 +397,7 @@ export function createUI(D, ctx, DEV = false) {
     const first = ctx.S().seq === 0 && c.speed === 0;
     setHtml(clockParts.chip, c.pauseReason === 'idle' ? `<span class="chip"${tip(U.clock.idle_tip)}>${esc(U.clock.idle_paused)}</span>`
       : c.speed === 0 && al.home ? `<span class="chip warn pulse">${U.clock.paused_report}</span>`
-      : first ? `<span class="chip clock-start-hint"${tip(U.clock.start_tip)}>${U.clock.start_hint}</span>`
-      : office.lowFunds() && c.speed > office.effectiveSpeed() ? `<span class="chip warn"${tip(U.clock.low_tip)}>${U.clock.low_funds.replace('{n}', String(office.effectiveSpeed()))}</span>` : '');
+      : first ? `<span class="chip clock-start-hint"${tip(U.clock.start_tip)}>${U.clock.start_hint}</span>` : '');
   }
   playControl.addEventListener('click', () => {
     office.togglePause();

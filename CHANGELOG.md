@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0, 2026-11-29
+
+- Short funds no longer slow the clock. A day that goes unpaid still stops the staff, costs them their mood and pauses the clock.
+- When funds run short, the guide walks the sale inside Antiques: sort by the research grant so the dearest comes first, release it if it is anchored, naming the place that closes, then transfer it, with the amount.
+- With three employees and no secretary, the guide leads into Employees and outlines Appoint for someone at the agency, naming what they would give as secretary.
+
 ## 0.19.0, 2026-11-29
 
 - Game guide. A tour walks the first trip step by step, each step outlining the one thing to press: the flashing place on the map, the story, who goes, what to carry, Dispatch, the clock and its speed, Collect report, then Auto-dispatch and a faster speed. Later tips name what is in front of you: short funds give the days of wages left and lead into Antiques to the transfer that pays most, with the amount; a new antique is named with the place it opens, its Anchor button is outlined, and the place flashes on the map once open; there are tips for going home, hiring and appointing a secretary with their costs. Got it, or pressing the outlined control, puts a tip away; Settings can turn the guide off or run it again from where the game stands. All tips are in the eight languages.

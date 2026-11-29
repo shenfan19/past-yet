@@ -1,7 +1,7 @@
 meta:
   app: The Past Is Yet to Come
   chinese_title: 白露未晞
-  version: 0.19.0
+  version: 0.20.0
   released: '2026-11-20'
   card_authors: [AI, Fan Shen]
   links:
@@ -144,11 +144,10 @@ clock:
     - 4
     - 8
     - 16
-  # when the funds pay fewer than this many days of wages, the clock is held to the speed below, and an unpaid day stops it
+  # when the funds pay fewer than this many days of wages the guide warns; the clock is never slowed for it, and a day that goes unpaid stops it and costs the staff their mood
   low_funds_days: 3
   # the pop-ups that stop the clock: only the ones the game forces open. A pop-up the player opens, a report, a page of the wiki, the settings, leaves the clock running.
   hold_modals: [welcome, broke]
-  low_funds_speed: 4
 favor:
   start: 0.5
   # the mood (favor in the code) changes every attribute by up to this share, up at full mood and down at none, so a trip is run on the attributes of that day
@@ -308,10 +307,10 @@ tools:
 # claim the report, then automatic dispatch and a faster clock. The moments come at any time: short funds, a new antique, a place just opened, energy enough
 # to go home, funds enough to hire, a roster without a secretary. One tip shows at a time, the first in this order that applies and has its control on the page.
 guide:
-  order: [low_funds, claim, pin, event, staff, kit, send, play, speed, auto, faster, anchor, opened, home, hire, secretary]
+  order: [low_funds, claim, pin, event, staff, kit, send, play, speed, auto, faster, secretary, anchor, opened, home, hire]
   # fast_speed: the speed the tour suggests while the first trip is away; auto_speed: the speed it suggests once the automatic mode is on;
   # hire_funds_mult: the funds, in hiring costs, at which hiring is suggested; secretary_staff: the paid employees at which a secretary is suggested
-  params: {fast_speed: 4, auto_speed: 8, hire_funds_mult: 3, secretary_staff: 4}
+  params: {fast_speed: 4, auto_speed: 8, hire_funds_mult: 3, secretary_staff: 3}
   # the tip sits this many pixels from the control it points at, below it when it fits and above it otherwise; with the control off the screen it waits at the bottom left
   gap_px: 10
 settings:

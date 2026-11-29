@@ -1043,8 +1043,8 @@ ok('a pop-up the player opens leaves the clock running', held.speed === 16 && he
 await page.keyboard.press('Escape');
 const freed = await page.evaluate(() => { const c = window.__game.ctx.S().clock; return { speed: c.speed, resume: c.resume }; });
 ok('closing it keeps the speed', freed.speed === 16 && freed.resume == null);
-const low = await page.evaluate(() => { const g = window.__game, o = g.ui.office, S = g.ctx.S(); S.funds = 1; const lo = o.effectiveSpeed(); S.funds = 100000; const hi = o.effectiveSpeed(); return { lo, hi, cap: g.D.get('config.clock.low_funds_speed') }; });
-ok('low funds hold the speed and plenty lets it run', low.lo === low.cap && low.hi === 16);
+const low = await page.evaluate(() => { const g = window.__game, o = g.ui.office, S = g.ctx.S(); S.funds = 1; const lo = o.effectiveSpeed(); S.funds = 100000; const hi = o.effectiveSpeed(); return { lo, hi }; });
+ok('low funds never slow the clock', low.lo === 16 && low.hi === 16);
 await page.evaluate(() => { const g = window.__game, o = g.ui.office, S = g.ctx.S(); S.funds = 0; S.clock.speed = 4; S.clock.day += 1; o.advance(0); });
 await page.waitForSelector('#modal .mbox h2');
 const broke = await page.evaluate(() => ({ speed: window.__game.ctx.S().clock.speed, same: document.querySelector('#modal .mbox h2').textContent === window.__game.D.get('text.ui.clock.broke_title') }));

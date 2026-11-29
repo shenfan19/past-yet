@@ -621,9 +621,10 @@ export function createOffice(X) {
   }
 
   // ---------- clock ----------
-  // The speed the clock really runs at: when the funds pay fewer than low_funds_days days of wages it is held to low_funds_speed.
+  // Funds that pay fewer than low_funds_days days of wages are only warned about by the guide; the clock runs at the speed chosen,
+  // and a day that cannot be paid stops it and costs the staff their mood (payWages). The speed the clock runs at is the one chosen.
   const lowFunds = () => paidIds().length > 0 && S().funds < C.low_funds_days * wageTotal();
-  const effectiveSpeed = () => { const sp = S().clock.speed; return lowFunds() ? Math.min(sp, C.low_funds_speed) : sp; };
+  const effectiveSpeed = () => S().clock.speed;
   function selectedSpeed() {
     const c = S().clock;
     return [c.speed, c.resume, c.preferredSpeed].find((speed) => speed > 0 && C.speeds.includes(speed)) ?? C.speeds[1];
