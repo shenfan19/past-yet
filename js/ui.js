@@ -261,6 +261,7 @@ export function createUI(D, ctx, DEV = false) {
   X.pointsText = pointsText;
   const shop = createShop(X);
   const worldMap = createWorldMap(X);
+  X.worldMap = worldMap;
   const settingsPage = createSettingsPage(X);
   const share = createShare(X);
   const guide = createGuide(X);
@@ -1735,5 +1736,5 @@ export function createUI(D, ctx, DEV = false) {
   renderMusic();
   renderClock();
   renderResources();
-  return { render, tick, state: st, office, X };
+  return { render, tick, state: st, office, X, guide };
 }

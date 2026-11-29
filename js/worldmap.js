@@ -379,5 +379,10 @@ export function createWorldMap(X) {
     const A = D.get('map.axis');
     return { z: 1, cx: W() / 2, cy: H() / 2, q: '', tag: '', tagOpen: false, filterOpen: false, cities: false, counts: false, cat: null, star: '', from: A.from, to: A.to, drag: null, adrag: null, justDragged: false };
   }
-  return { html, placeHtml, act, onInput, attach, init, tickNight };
+  // the pin an event is drawn under and the name of its place, for the guide to point at; null when the event is not on the map as it is filtered now
+  function pinOf(id) {
+    const e = filtered().find((x) => x.id === id);
+    return e ? { id: e.place, name: info(e).place } : null;
+  }
+  return { html, placeHtml, act, onInput, attach, init, tickNight, pinOf };
 }

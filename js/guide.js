@@ -1,78 +1,233 @@
-// The game guide: short tips at the moments that matter, each with the control it is about outlined on the page.
-// The tips, their order, the controls they point at and their thresholds are in config.guide; this file only knows how to tell when a moment has come.
-// A tip shows while its moment lasts and is put away for good when the player dismisses it or uses the control it points at. A tip marked repeat,
-// such as short funds, comes back the next time its moment comes. Which tips are put away is kept in the save, whether tips show at all in the settings.
+// The game guide. Two kinds of tips, each pointing at one control on the page with an outline, set beside it, and naming the thing in front of the player:
+// the tour, which walks a first trip from the city on the map to the report and then into the automatic mode, and the moments, short funds, a new antique,
+// a place just opened, enough energy to go home, room to hire and a roster without a secretary, each told with its own numbers.
+// The tour is read from the state of the game, not from a stored step: a step is the first one whose work is not yet done, so leaving a pop-up takes the
+// tour back to the step that opens it. It counts from where it began, so it can be shown again in a game already under way.
+// config.guide gives the order of the tips and their thresholds; the texts are ui.guide.tips in each language.
+import { staffName } from './narrate.js';
+
 export function createGuide(X) {
-  const { D, ctx, U, esc, st, office } = X;
+  const { D, ctx, T, U, esc, st, office } = X;
   const G = D.get('config.guide');
   const P = G.params;
   const O = D.get('config.office');
+  const SEP = U.fmt.sep;
   const el = document.createElement('div');
   el.id = 'guide';
   el.setAttribute('role', 'status');
   el.hidden = true;
   document.body.appendChild(el);
-  let current = null;
+  let shown = null;
+  let lastHtml = '';
   let marked = null;
-  // whether the outlined control is the first target of its step, the control that does the thing; the later ones only lead to it, such as a panel button
+  // whether using the outlined control finishes the tip; a control that only leads on, such as the button that opens a panel, does not
   let final = false;
 
   const S = () => ctx.S();
-  const seen = () => (S().guide ||= { seen: [] }).seen;
-  const modal = () => st.modal?.kind || null;
-  const paid = () => office.hiredIds().filter((id) => !D.get('staff.staff')[id]?.dev_only);
-  const ready = () => S().dispatches.some((d) => !d.claimed && d.readyDay <= S().clock.day);
-  // the moments, by the name config.guide.steps gives them
-  const WHEN = {
-    first_place: () => S().seq === 0 && !modal(),
-    first_dispatch: () => S().seq === 0 && modal() === 'dispatch',
-    first_away: () => S().seq === 1 && S().dispatches.some((d) => !d.claimed && d.readyDay > S().clock.day) && !modal(),
-    report_ready: () => ready() && !modal(),
-    antique_found: () => S().antiques.some((id) => { const an = D.get('antiques.antiques')[id]; return an && (an.era || an.event) && !S().locks.includes(id) && !(S().autoAnchored || []).includes(id); }),
-    items_useful: () => S().seq >= P.items_after_trips,
-    can_hire: () => S().seq >= P.hire_after_trips && S().funds >= O.hire_cost * P.hire_funds_mult,
-    no_secretary: () => paid().length >= P.secretary_staff && !S().secretary,
-    low_funds: () => office.lowFunds(),
-    auto_mode: () => S().seq >= P.auto_after_trips && !S().clock.auto,
-    home_ready: () => S().energy >= O.home_cost,
-  };
-  for (const step of G.steps) if (!WHEN[step.when]) throw new Error('未知的指引时机 ' + step.when);
-
-  // a control behind an open pop-up cannot be pointed at, so with a pop-up open only controls inside it count
-  function targetOf(step) {
-    for (const [i, sel] of step.target.entries()) {
-      if (modal() && !sel.startsWith('#modal')) continue;
-      const found = document.querySelector(sel);
-      if (found && found.getClientRects().length) return { found, final: i === 0 };
-    }
-    return null;
-  }
-
-  function update() {
+  const claimedCount = () => (S().trips || []).length;
+  function state() {
     const s = S();
     if (!s.guide) s.guide = { seen: [] };
-    // a repeating tip is free to come back once its moment has passed
-    for (const step of G.steps) if (step.repeat && seen().includes(step.id) && !WHEN[step.when]()) s.guide.seen = seen().filter((x) => x !== step.id);
+    if (!s.guide.tour) s.guide.tour = { base: s.seq, claimed: claimedCount() };
+    s.guide.fresh ||= [];
+    return s.guide;
+  }
+  const seen = (id) => state().seen.includes(id);
+  const modal = () => st.modal?.kind || null;
+  const fill = (key, vars = {}) => Object.entries(vars).reduce((t, [k, v]) => t.split('{' + k + '}').join(String(v)), U.guide.tips[key]);
+  const q = (sel) => { const e = document.querySelector(sel); return e && e.getClientRects().length ? e : null; };
+  const pinEl = (pin) => (pin ? q(`svg.map g.pt[data-id="${CSS.escape(pin.id)}"]`) : null);
+  const days = (n) => String(Math.round(n * 10) / 10);
+  const paidCount = () => office.hiredIds().filter((id) => !D.get('staff.staff')[id]?.dev_only).length;
+
+  // ---------- what the tour points at ----------
+  // the place an antique points to, by the name the antiques list gives it, so a tip tells no more than the list does
+  const placeName = (id) => (T.eras[id] ? T.eras[id].short : T.catalog[id].place);
+  // the place the tour suggests: an open one nobody is at, one never visited first
+  function suggested() {
+    const s = S();
+    const open = [...D.get('config.eras').filter((id) => X.eraOpen(id)), ...D.get('catalog.active_events').filter((e) => !e.era && X.anchored('relic_' + e.id)).map((e) => e.id)]
+      .filter((id) => !office.eraBusy(id) && X.worldMap.pinOf(id));
+    return open.find((id) => s.stars[id] === undefined) || open[0] || null;
+  }
+  const tripSent = () => S().seq > state().tour.base;
+  const firstClaimed = () => claimedCount() > state().tour.claimed;
+  const ready = () => S().dispatches.filter((d) => !d.claimed && d.readyDay <= S().clock.day);
+  const away = () => S().dispatches.filter((d) => !d.claimed && d.readyDay > S().clock.day);
+  const deskEvent = () => st.map.cat || st.form?.eraId;
+  function kitFor(id) {
+    const inv = S().inv;
+    const items = st.map.cat ? Object.keys(D.get('items')).filter((k) => ctx.backend.lightKitAllowed(id, k)) : Object.keys(ctx.era(id).itemBindings);
+    return items.filter((k) => (inv[k] || 0) > 0).map((k) => T.items[k].name);
+  }
+  const pressureNames = (id) => (st.map.cat ? Object.entries(ctx.backend.pressureOf(id).base).map(([c, lv]) => U.dispatch.channel_names[c] + ' ' + U.dispatch.channel_levels[lv]) : []);
+
+  // antiques that can go to the institute, the dearest first: a copy that is not the anchored one
+  function sellable() {
+    const s = S();
+    const counts = new Map();
+    for (const id of s.antiques) counts.set(id, (counts.get(id) || 0) + 1);
+    return [...counts].filter(([id, n]) => { const an = D.get('antiques.antiques')[id]; return an && (an.era || an.event) && n - (s.locks.includes(id) ? 1 : 0) > 0; })
+      .map(([id]) => ({ id, grant: office.grantQuote(id).total })).sort((a, b) => b.grant - a.grant);
+  }
+  const placeOfAntique = (id) => { const an = D.get('antiques.antiques')[id]; return an.era || an.event; };
+  // a new antique the player has not anchored or let go
+  const found = () => S().antiques.find((id) => { const an = D.get('antiques.antiques')[id]; return an && (an.era || an.event) && !S().locks.includes(id) && !(S().autoAnchored || []).includes(id) && !seen('anchor:' + id); }) || null;
+  // a place the player opened with the guide and has not been to yet
+  const justOpened = () => state().fresh.find((id) => S().stars[id] === undefined && !S().dispatches.some((d) => d.eraId === id) && !seen('open:' + id) && X.worldMap.pinOf(id)) || null;
+
+  // Each tip: on() when it applies now, at() the control and whether using it finishes the tip, text() its words, key() when it is put away per thing.
+  const TIPS = {
+    pin: {
+      on: () => !tripSent() && !modal() && suggested(),
+      at: () => ({ el: pinEl(X.worldMap.pinOf(suggested())) || q('svg.map'), final: false }),
+      text: () => fill('pin'),
+    },
+    event: {
+      on: () => !tripSent() && modal() === 'place',
+      at: () => ({ el: q(`#modal .evrow[data-id="${CSS.escape(suggested() || '')}"]`) || q('#modal .evrow'), final: false }),
+      text: () => fill('event'),
+    },
+    staff: {
+      on: () => !tripSent() && modal() === 'dispatch' && !seen('staff'),
+      at: () => ({ el: q('#home-desk > div:first-child'), final: true }),
+      text: () => fill('staff', { name: staffName(D, st.form.staffId) }),
+    },
+    kit: {
+      on: () => !tripSent() && modal() === 'dispatch' && seen('staff') && !seen('kit'),
+      at: () => ({ el: q('#home-desk > div:nth-child(2)'), final: true }),
+      text: () => {
+        const id = deskEvent(), kit = kitFor(id), press = pressureNames(id);
+        if (kit.length) return fill('kit_have', { items: kit.join(SEP) });
+        return fill(press.length ? 'kit_none' : 'kit_free', { pressure: press.join(SEP) });
+      },
+    },
+    send: {
+      on: () => !tripSent() && modal() === 'dispatch' && seen('kit'),
+      at: () => ({ el: q('#modal [data-act=send]'), final: true }),
+      text: () => fill('send'),
+      scroll: true,
+    },
+    play: {
+      on: () => tripSent() && !modal() && S().clock.speed === 0 && !firstClaimed() && !ready().length,
+      at: () => ({ el: q('[data-clk=play]'), final: true }),
+      text: () => fill('play'),
+    },
+    speed: {
+      on: () => tripSent() && !modal() && S().clock.speed > 0 && office.selectedSpeed() < P.fast_speed && !firstClaimed() && away().length && !seen('speed'),
+      at: () => ({ el: q('[data-clk=speed]'), final: true }),
+      text: () => fill('speed', { n: days(Math.min(...away().map((d) => d.readyDay - S().clock.day))), x: P.fast_speed }),
+    },
+    claim: {
+      on: () => tripSent() && !firstClaimed() && ready().length && !modal(),
+      at: () => ({ el: q('[data-act=claim]'), final: true }),
+      text: () => fill('claim', { name: staffName(D, ready()[0].spec.staffId) }),
+    },
+    auto: {
+      on: () => firstClaimed() && !modal() && !S().clock.auto,
+      at: () => ({ el: q('[data-clk=auto]'), final: true }),
+      text: () => fill('auto'),
+    },
+    faster: {
+      on: () => firstClaimed() && !modal() && S().clock.auto && office.selectedSpeed() < P.auto_speed && !seen('faster'),
+      at: () => ({ el: q('[data-clk=speed]'), final: true }),
+      text: () => fill('faster', { x: P.auto_speed }),
+    },
+
+    // ---------- the moments ----------
+    low_funds: {
+      on: () => office.lowFunds(),
+      at: () => {
+        const sale = sellable();
+        if (modal() === 'antiques') return { el: (office.spareOffers().length && q('#modal [data-act=sellspares]')) || (sale[0] && q(`#modal [data-act=antsell][data-id="${CSS.escape(sale[0].id)}"]`)), final: true };
+        if (modal() === 'roster') return { el: q('#modal [data-act=fire]'), final: true };
+        if (modal()) return { el: null };
+        return { el: sale.length ? q('#panel-antiques') : q('#panel-roster'), final: false };
+      },
+      text: () => {
+        const left = days(S().funds / Math.max(office.wageTotal(), 1));
+        const spares = office.spareOffers().reduce((a, o) => a + o.n * o.price, 0);
+        const sale = sellable();
+        if (spares) return fill('low_spares', { d: left, sum: Math.round(spares) });
+        if (sale.length) return fill('low_one', { d: left, name: T.antiques[sale[0].id].name, grant: Math.round(sale[0].grant) });
+        return fill('low_fire', { d: left, save: Math.round(office.wageOf(paidCount()) - office.wageOf(paidCount() - 1)) });
+      },
+      repeat: true,
+    },
+    anchor: {
+      on: () => !!found(),
+      at: () => (modal() === 'antiques' ? { el: q(`#modal [data-act=antlock][data-id="${CSS.escape(found())}"]`), final: true } : { el: !modal() && q('#panel-antiques'), final: false }),
+      text: () => fill('anchor', { name: T.antiques[found()].name, place: placeName(placeOfAntique(found())) }),
+      key: () => 'anchor:' + found(),
+    },
+    opened: {
+      on: () => !modal() && !!justOpened(),
+      at: () => ({ el: pinEl(X.worldMap.pinOf(justOpened())), final: true }),
+      text: () => fill('opened', { place: placeName(justOpened()) }),
+      key: () => 'open:' + justOpened(),
+    },
+    home: {
+      on: () => S().energy >= O.home_cost && !modal(),
+      at: () => ({ el: q('#home-complete'), final: true }),
+      text: () => fill('home', { e: Math.floor(S().energy), goal: O.home_cost }),
+    },
+    hire: {
+      on: () => firstClaimed() && S().funds >= O.hire_cost * P.hire_funds_mult && !office.lowFunds(),
+      at: () => (modal() === 'roster' ? { el: q('#modal #lb-hire [data-act=hire]'), final: true } : { el: !modal() && q('#panel-roster'), final: false }),
+      text: () => fill('hire', { funds: Math.floor(S().funds), cost: O.hire_cost, wage: Math.round(office.wageOf(paidCount() + 1) - office.wageOf(paidCount())) }),
+    },
+    secretary: {
+      on: () => paidCount() >= P.secretary_staff && !S().secretary,
+      at: () => (modal() === 'roster' ? { el: q('#modal [data-act=appoint]'), final: true } : { el: !modal() && q('#panel-roster'), final: false }),
+      text: () => fill('secretary', { n: paidCount() }),
+    },
+  };
+  for (const id of G.order) if (!TIPS[id]) throw new Error('未知的指引提示 ' + id);
+  const keyOf = (id) => (TIPS[id].key ? TIPS[id].key() : id);
+
+  function update() {
+    const g = state();
+    for (const id of G.order) if (TIPS[id].repeat && seen(id) && !TIPS[id].on()) g.seen = g.seen.filter((x) => x !== id);
     let pick = null, target = null;
-    if (ctx.settings.get('guide') && modal() !== 'welcome' && s.welcomed !== false) {
-      for (const step of G.steps) {
-        if (seen().includes(step.id) || !WHEN[step.when]()) continue;
-        const t = targetOf(step);
-        if (t) { pick = step; target = t.found; final = t.final; break; }
+    if (ctx.settings.get('guide') && modal() !== 'welcome' && S().welcomed !== false) {
+      for (const id of G.order) {
+        if (seen(keyOf(id)) || !TIPS[id].on()) continue;
+        const t = TIPS[id].at();
+        if (t.el) { pick = id; target = t.el; final = t.final; break; }
       }
     }
     if (marked && marked !== target) marked.classList.remove('guide-hl');
     marked = target;
     if (target) target.classList.add('guide-hl');
-    if ((pick?.id || null) === current) { place(); return; }
-    current = pick?.id || null;
-    el.hidden = !pick;
-    el.innerHTML = pick ? `<div class="guide-title">${esc(U.guide.title)}</div><p>${esc(U.guide.tips[pick.id].replace('{n}', String(D.get('config.clock.low_funds_days'))))}</p>
+    const key = pick ? keyOf(pick) : null;
+    if (key !== shown && pick && TIPS[pick].scroll) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    shown = key;
+    const html = pick ? `<div class="guide-title">${esc(U.guide.title)}</div><p>${esc(TIPS[pick].text())}</p>
       <div class="row"><button class="primary" data-guide="ok">${esc(U.guide.ok)}</button><button class="ghost" data-guide="off">${esc(U.guide.off)}</button></div>` : '';
+    el.hidden = !pick;
+    if (html !== lastHtml) { el.innerHTML = html; lastHtml = html; }
     place();
   }
 
-  // The tip is set beside the control it points at, so it does not cover the page at random: below the control when it fits, above it otherwise,
+  function putAway(key) {
+    if (!key || seen(key)) return;
+    state().seen.push(key);
+    ctx.save();
+  }
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-guide]');
+    if (!b) return;
+    if (b.dataset.guide === 'off') ctx.settings.set('guide', false); else putAway(shown);
+    update();
+  });
+  document.addEventListener('click', (ev) => {
+    // anchoring the antique the guide pointed at marks its place, so the next tip can show it on the map
+    const lock = ev.target.closest('[data-act=antlock][data-free]');
+    if (lock && marked && marked.contains(lock)) { const p = placeOfAntique(lock.dataset.id); if (!state().fresh.includes(p)) state().fresh.push(p); }
+    if (marked && shown && final && marked.contains(ev.target)) putAway(shown);
+  }, true);
+
+  // The tip is set beside the control it points at, below it when it fits and above it otherwise,
   // and at the bottom left, where the stylesheet puts it, when the control is off the screen.
   function place() {
     el.style.top = el.style.left = el.style.bottom = '';
@@ -91,27 +246,12 @@ export function createGuide(X) {
   addEventListener('scroll', replace, { capture: true, passive: true });
   addEventListener('resize', replace);
 
-  function putAway(id) {
-    if (!id || seen().includes(id)) return;
-    seen().push(id);
-    ctx.save();
-  }
-  el.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-guide]');
-    if (!b) return;
-    if (b.dataset.guide === 'off') ctx.settings.set('guide', false); else putAway(current);
-    current = null;
-    update();
-  });
-  // using the control a tip points at is as good as reading it
-  // a control that only leads on, such as the button that opens a panel, keeps the tip, which then points inside the panel
-  document.addEventListener('click', (ev) => { if (marked && current && final && marked.contains(ev.target)) putAway(current); }, true);
-
+  // showing every tip again starts the tour from where the game stands
   function reset() {
-    S().guide = { seen: [] };
+    S().guide = { seen: [], tour: { base: S().seq, claimed: claimedCount() }, fresh: [] };
     ctx.save();
-    current = null;
+    shown = null;
     update();
   }
-  return { update, reset, current: () => current };
+  return { update, reset, current: () => shown };
 }

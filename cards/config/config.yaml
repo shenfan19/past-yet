@@ -304,25 +304,16 @@ tools:
     - 6
     - 7
     - 8
-# The game guide: a tip at each moment that matters, with the control it is about outlined. The first step whose moment has come and whose control can be seen is shown,
-# one at a time, in this order. when names the moment, read in js/guide.js; target lists where to point, the first that is on the page wins, and behind an open pop-up only
-# controls inside it count. A step is put away for good once dismissed or once its first control is used, the later ones only lead to it; repeat brings it back the next time its moment comes.
+# The game guide (js/guide.js). The tour walks a first trip: the city on the map, the story, who goes, what they carry, send, start the clock, speed it up,
+# claim the report, then automatic dispatch and a faster clock. The moments come at any time: short funds, a new antique, a place just opened, energy enough
+# to go home, funds enough to hire, a roster without a secretary. One tip shows at a time, the first in this order that applies and has its control on the page.
 guide:
-  params: {items_after_trips: 2, hire_after_trips: 3, hire_funds_mult: 3, secretary_staff: 4, auto_after_trips: 6}
+  order: [low_funds, claim, pin, event, staff, kit, send, play, speed, auto, faster, anchor, opened, home, hire, secretary]
+  # fast_speed: the speed the tour suggests while the first trip is away; auto_speed: the speed it suggests once the automatic mode is on;
+  # hire_funds_mult: the funds, in hiring costs, at which hiring is suggested; secretary_staff: the paid employees at which a secretary is suggested
+  params: {fast_speed: 4, auto_speed: 8, hire_funds_mult: 3, secretary_staff: 4}
   # the tip sits this many pixels from the control it points at, below it when it fits and above it otherwise; with the control off the screen it waits at the bottom left
   gap_px: 10
-  steps:
-    - {id: low_funds, when: low_funds, repeat: true, target: ['#res-funds']}
-    - {id: claim, when: report_ready, target: ['[data-act=claim]']}
-    - {id: pick_place, when: first_place, target: ['svg.map']}
-    - {id: dispatch, when: first_dispatch, target: ['#modal .dispatchdesk']}
-    - {id: speed, when: first_away, target: ['[data-clk=speed]']}
-    - {id: anchor, when: antique_found, target: ['#modal [data-act=antlock][data-free]', '#panel-antiques']}
-    - {id: home, when: home_ready, target: ['#home-complete']}
-    - {id: items, when: items_useful, target: ['#modal #lb-shop_modern', '#panel-items']}
-    - {id: hire, when: can_hire, target: ['#modal #lb-hire [data-act=hire]', '#panel-roster']}
-    - {id: secretary, when: no_secretary, target: ['#modal [data-act=appoint]', '#panel-roster']}
-    - {id: auto, when: auto_mode, target: ['[data-clk=auto]']}
 settings:
   storage_key: teleporter_settings
   defaults:

@@ -642,63 +642,29 @@ tools:
     - 7
     - 8
 guide:
+  order:
+    - low_funds
+    - claim
+    - pin
+    - event
+    - staff
+    - kit
+    - send
+    - play
+    - speed
+    - auto
+    - faster
+    - anchor
+    - opened
+    - home
+    - hire
+    - secretary
   params:
-    items_after_trips: 2
-    hire_after_trips: 3
+    fast_speed: 4
+    auto_speed: 8
     hire_funds_mult: 3
     secretary_staff: 4
-    auto_after_trips: 6
   gap_px: 10
-  steps:
-    - id: low_funds
-      when: low_funds
-      repeat: true
-      target:
-        - '#res-funds'
-    - id: claim
-      when: report_ready
-      target:
-        - '[data-act=claim]'
-    - id: pick_place
-      when: first_place
-      target:
-        - svg.map
-    - id: dispatch
-      when: first_dispatch
-      target:
-        - '#modal .dispatchdesk'
-    - id: speed
-      when: first_away
-      target:
-        - '[data-clk=speed]'
-    - id: anchor
-      when: antique_found
-      target:
-        - '#modal [data-act=antlock][data-free]'
-        - '#panel-antiques'
-    - id: home
-      when: home_ready
-      target:
-        - '#home-complete'
-    - id: items
-      when: items_useful
-      target:
-        - '#modal #lb-shop_modern'
-        - '#panel-items'
-    - id: hire
-      when: can_hire
-      target:
-        - '#modal #lb-hire [data-act=hire]'
-        - '#panel-roster'
-    - id: secretary
-      when: no_secretary
-      target:
-        - '#modal [data-act=appoint]'
-        - '#panel-roster'
-    - id: auto
-      when: auto_mode
-      target:
-        - '[data-clk=auto]'
 settings:
   storage_key: teleporter_settings
   defaults:
