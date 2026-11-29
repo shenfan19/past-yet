@@ -387,6 +387,18 @@ ul.stages li.dim { color: var(--ink2); }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
 @media (max-width: 980px) { .cols2 { grid-template-columns: 1fr; } }
 .logtable td, .logtable th { padding: 6px 8px; }
+.logtable { table-layout: fixed; }
+.logtable td, .logtable th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logtable .c-staff { width: 22%; }
+.logtable .c-stars { width: 17%; }
+.logtable .c-contact { width: 23%; }
+.logtable .c-act { width: 38%; }
+.logtable .log-actions { flex-wrap: nowrap; }
+.logtable td:last-child { overflow: visible; padding-inline: 4px; }
+/* below the map the employees take the left half and the log of trips the right, one line to a row; a narrow window puts one over the other */
+.home-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+.home-split .pendgrid { grid-template-columns: 1fr; }
+@media (max-width: 760px) { .home-split { grid-template-columns: 1fr; } }
 .logtable { overflow-wrap: anywhere; }
 .log-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 .logtable .outrow { background: var(--paper2); }
@@ -477,6 +489,8 @@ a.tallylink:hover .tally { text-decoration: underline; }
 tr.archived td, li.archived, .archived { opacity: .55; }
 .logbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 4px; }
 .logbar .pager { margin: 0; }
+.agency-heading .pager { margin: 0; padding: 0; font-weight: normal; }
+.home-split .agency-heading { min-height: 2.2em; }
 .logtools { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .logtools .check { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
 

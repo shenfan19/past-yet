@@ -246,7 +246,7 @@ try {
   ok('picked staff is marked', (await page.locator(`.pickrow.on a.wl[data-id="${other}"]`).count()) === 1);
   await page.screenshot({ path: path.join(outDir, '2_dispatch.png'), fullPage: true });
   await page.click('[data-act=send]');
-  ok('sending closes the pop-up and the trip shows at the top, before the map', (await page.locator('#modal .mbox').count()) === 0 && (await page.locator('#home-pending').count()) === 1 && (await page.evaluate(() => document.getElementById('home-pending').compareDocumentPosition(document.getElementById('home-map')) & Node.DOCUMENT_POSITION_FOLLOWING)) > 0);
+  ok('sending closes the pop-up and the trip shows below the map, beside the log', (await page.locator('#modal .mbox').count()) === 0 && (await page.locator('#home-pending').count()) === 1 && (await page.evaluate(() => document.getElementById('home-pending').compareDocumentPosition(document.getElementById('home-map')) & Node.DOCUMENT_POSITION_PRECEDING)) > 0 && await page.evaluate(() => { const a = document.getElementById('home-pending').getBoundingClientRect(), b = document.getElementById('home-log').getBoundingClientRect(); return a.right <= b.left && Math.abs(a.top - b.top) < 4; }));
   ok('the first trip starts the clock at 1x', (await page.evaluate(() => window.__game.ctx.S().clock.speed)) === 1);
   await setClockPlaying(false);
   // the trip is made to be home by moving its day, as the clock would
@@ -903,6 +903,8 @@ try {
     return { claimed: claimed.length, trips: (S.trips || []).length, paged: !!document.querySelector('#view table.logtable:not(.pending)') && !!document.querySelector('#view [data-act=pgpage]'), size: (window.__game.ui.state.pager.log || {}).size, place: claimed.length ? claimed[claimed.length - 1].eraId : null, rows: document.querySelectorAll('.logtable:not(.pending) tbody tr').length, perPlace: Math.max(0, ...Object.values(claimed.reduce((a, d) => ((a[d.eraId] = (a[d.eraId] || 0) + 1), a), {}))) };
   });
   ok('the log is a table with a pager', lg.paged);
+  await page.locator('.home-split').screenshot({ path: path.join(outDir, '11_home_split.png') });
+  ok('the two halves under the map stay inside the page, the buttons of the log whole', await page.evaluate(() => { const box = document.querySelector('.home-split').getBoundingClientRect(); const inside = [...document.querySelectorAll('.home-split .pager, .home-split .log-actions')].every((el) => el.getBoundingClientRect().right <= box.right + 1); const whole = [...document.querySelectorAll('.home-split .log-actions')].every((el) => el.scrollWidth <= el.parentElement.clientWidth + 1); return inside && whole; }));
   ok('every finished trip has a summary that is kept', lg.claimed > 0 && lg.trips >= lg.claimed);
   ok('the log shows a page of the summaries, not only the stored reports', lg.rows === Math.min(lg.size, lg.trips));
   // a place keeps its best reports and its latest ones, config.office.keep_best and keep_latest

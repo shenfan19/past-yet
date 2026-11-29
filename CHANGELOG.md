@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Below the map and the time axis the page now splits in two: employee status on the left, the log of trips on the right, one line each. The log drops the year and place columns, which now show in the tooltip of the stars and in the report.
+- The developer test employees no longer appear among the candidates to hire, and a save that offered one opens normally outside the developer mode.
+
 - The Agency tab is gone and the game is one page. Employees, Items and Antiques are buttons in the top bar, each opening its panel over the map. The Employees panel lists the candidates to hire below the roster, and the Items panel shows the stock, the shop and the future shop one under the other, so buying no longer opens a second window. Records, wiki articles and reports opened from a panel return to it when closed, and an open panel comes back after a reload.
 
 - All 144 stories in normal play now have catalogue cards, reports, historical timelines, echoes and share excerpts in Simplified Chinese, English, Traditional Chinese, French, Spanish, Japanese, Korean and Russian. The Guangzhou 1924 scenario also has complete text for its full simulation in all eight languages.

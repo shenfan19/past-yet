@@ -587,8 +587,8 @@ export function createUI(D, ctx, DEV = false) {
         <div class="pend-meta">${status}${action}</div>${progress}
       </div>`;
     });
-    return `<div class="sec" id="home-pending">${esc(U.office.staff_status)}</div>
-      ${pg.html}<div class="pendgrid">${rows.join('')}</div>`;
+    return `<div class="sec agency-heading" id="home-pending"><span class="agency-heading-title">${esc(U.office.staff_status)}</span><span class="row">${pg.html}</span></div>
+      <div class="pendgrid">${rows.join('')}</div>`;
   }
 
   // The log of finished trips, read from the summaries that are kept for good, a page at a time. Archived trips are hidden until asked for.
@@ -599,17 +599,19 @@ export function createUI(D, ctx, DEV = false) {
     const nArch = S.trips.filter((x) => x.archived).length;
     const pg = listbox.paginate('log', all);
     const trips = pg.shown;
+    // one line to a trip: who went, the stars, who they met and the buttons; the year and the place are in the tooltip of the stars and in the report
     const done = trips.map((t) => `<tr${t.archived ? ' class="archived"' : ''}>
-      <td>${fmtYear(D, yearOfPlace(t.place, t.light))}</td><td>${esc(shortOfPlace(t.place, t.light))}</td><td>${staffLink(t.staffId)}</td>
-      <td>${starsHtml(t.stars || 0, t.place, t.max)}${t.newBest ? ` <span class="chip" ${tip(U.stars.new_best)}>↑</span>` : ''}</td>
+      <td>${staffLink(t.staffId)}</td>
+      <td${tip(fmtYear(D, yearOfPlace(t.place, t.light)) + ' · ' + shortOfPlace(t.place, t.light))}>${starsHtml(t.stars || 0, t.place, t.max)}${t.newBest ? ` <span class="chip" ${tip(U.stars.new_best)}>↑</span>` : ''}</td>
       <td>${protagonistHtml({ eraId: t.place, light: t.light })}</td>
       <td><div class="log-actions">${keptIds.has(t.id) ? `<button class="ghost" data-act="open" data-id="${t.id}">${U.report.view}</button>` : ''}<button class="ghost" data-act="${t.archived ? 'restore' : 'archive'}" data-id="${t.id}">${t.archived ? U.office.restore : U.office.archive}</button></div></td>
     </tr>`);
     const rows = done.join('');
-    const bar = S.trips.length ? `<div class="logbar"><span class="logtools"><button class="ghost" data-act="archiverule" data-id="notbest"${tip(U.office.archive_tip)}>${U.office.archive_notbest}</button><label class="check"><input type="checkbox" id="log-archived" ${st.showArchived ? 'checked' : ''}> ${U.office.show_archived} (${nArch})</label></span>${pg.html}</div>` : '';
+    // the pager sits on the heading, as it does beside it for the employees, so the two tables start level; the archive tools go below the table
+    const bar = S.trips.length ? `<div class="logbar"><span class="logtools"><button class="ghost" data-act="archiverule" data-id="notbest"${tip(U.office.archive_tip)}>${U.office.archive_notbest}</button><label class="check"><input type="checkbox" id="log-archived" ${st.showArchived ? 'checked' : ''}> ${U.office.show_archived} (${nArch})</label></span></div>` : '';
     return `
-      <div class="sec" id="home-log">${U.office.log}</div>
-      ${bar}${rows ? `<table class="logtable"><thead><tr><th>${U.report.year}</th><th>${U.report.place}</th><th>${U.office.col_staff}</th><th>${U.stars.col}</th><th>${U.office.col_contact}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">${U.report.none}</p>`}`;
+      <div class="sec agency-heading" id="home-log"><span class="agency-heading-title">${U.office.log}</span><span class="row">${S.trips.length ? pg.html : ''}</span></div>
+      ${rows ? `<table class="logtable"><colgroup><col class="c-staff"><col class="c-stars"><col class="c-contact"><col class="c-act"></colgroup><thead><tr><th>${U.office.col_staff}</th><th>${U.stars.col}</th><th>${U.office.col_contact}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">${U.report.none}</p>`}${bar}`;
   }
 
   // ---------- dispatch ----------
@@ -1127,10 +1129,12 @@ export function createUI(D, ctx, DEV = false) {
     fixForm();
     return `
       <p class="lead" style="margin-top:0">${esc(H.lead)}</p>
-      <div id="home-staff-panel">${staffStatusHtml()}</div>
       <div class="sec" id="home-map">${U.dispatch.era}</div>
       ${worldMap.html()}
-      ${officeHtml()}`;
+      <div class="home-split">
+        <div id="home-staff-panel">${staffStatusHtml()}</div>
+        <div class="home-log">${officeHtml()}</div>
+      </div>`;
   }
 
   // The three panels of the agency. The employees panel holds the roster and the candidates to hire below it, so hiring needs no pop-up of its own.

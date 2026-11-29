@@ -521,7 +521,8 @@ export function createOffice(X) {
   function addCandidate(previous = new Set()) {
     const s = S();
     const taken = new Set(s.hire.slots.map((x) => x.id));
-    const free = Object.keys(D.get('staff.staff')).filter((id) => !(s.staff[id] && s.staff[id].hired) && !taken.has(id));
+    // the test employees are never on offer, they belong to the developer mode only
+    const free = Object.keys(D.get('staff.staff')).filter((id) => !isDev(id) && !(s.staff[id] && s.staff[id].hired) && !taken.has(id));
     if (!free.length) return false;
     const newcomers = free.filter((id) => !previous.has(id));
     s.hire.serial += 1;

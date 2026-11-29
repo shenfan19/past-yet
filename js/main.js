@@ -206,6 +206,8 @@ function upgrade(S, raw) {
   S.trips = (S.trips || []).filter((t) => tripFits(t) || (park('trips', t), false));
   if (tripBack) S.trips.sort((a, b) => a.back - b.back || a.day - b.day);
   if (S.startStaff && !S.startStaff.offer.every((id) => id in staff)) S.startStaff = base.startStaff;
+  // a candidate the data does not have, such as a test employee outside the developer mode, leaves the offer and ensureHire draws another
+  if (S.hire) S.hire.slots = S.hire.slots.filter((x) => x.id in staff && !staff[x.id].dev_only);
   // a secretary set aside with the employees, such as a test employee outside the developer mode, leaves the post
   if (S.secretary && !(S.secretary in S.staff)) S.secretary = null;
   S.version = VERSION;
