@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0, 2026-11-29
+
+- The date in the top bar is always written in full in the words of each language, also on a narrow window, never cut to a short form with a two-digit year.
+
 ## 0.20.0, 2026-11-29
 
 - Short funds no longer slow the clock. A day that goes unpaid still stops the staff, costs them their mood and pauses the clock.

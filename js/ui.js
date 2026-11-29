@@ -356,7 +356,6 @@ export function createUI(D, ctx, DEV = false) {
   }
   // The day, playback controls, options and status update independently.
   const clockParts = { day: document.createElement('span'), ctl: document.createElement('span'), options: document.createElement('span'), chip: document.createElement('span') };
-  const shortClockDate = new Intl.DateTimeFormat(D.lang, { year: '2-digit', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
   clockParts.day.className = 'day'; clockParts.ctl.className = 'ctl'; clockParts.chip.className = 'chipwrap';
   const playback = document.createElement('span');
   playback.className = 'clock-playback';
@@ -383,7 +382,7 @@ export function createUI(D, ctx, DEV = false) {
     const frac = c.day - Math.floor(c.day), circ = 2 * Math.PI * 7;
     const at = officeDate(c.day);
     const fullDate = T.year_day.replace('{y}', String(at.getUTCFullYear())).replace('{date}', officeDay(c.day));
-    setHtml(clockParts.day, `<svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" class="rb"/><circle cx="9" cy="9" r="7" class="rf" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${(circ * (1 - frac)).toFixed(2)}" transform="rotate(-90 9 9)"/></svg><time datetime="${at.toISOString().slice(0, 10)}" aria-label="${esc(fullDate)}" title="${esc(fullDate + ' · ' + U.clock.day.replace('{n}', String(Math.floor(c.day) + 1)))}"><span class="clock-date-full">${esc(fullDate)}</span><span class="clock-date-short" aria-hidden="true">${esc(shortClockDate.format(at))}</span></time>`);
+    setHtml(clockParts.day, `<svg class="ring" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" class="rb"/><circle cx="9" cy="9" r="7" class="rf" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${(circ * (1 - frac)).toFixed(2)}" transform="rotate(-90 9 9)"/></svg><time datetime="${at.toISOString().slice(0, 10)}" aria-label="${esc(fullDate)}" title="${esc(fullDate + ' · ' + U.clock.day.replace('{n}', String(Math.floor(c.day) + 1)))}"><span class="clock-date-full">${esc(fullDate)}</span></time>`);
     const running = c.speed > 0;
     const action = running ? U.clock.pause : U.clock.play;
     if (playControl.getAttribute('aria-label') !== action) {
