@@ -100,7 +100,8 @@ export function createUI(D, ctx, DEV = false) {
   const tip = (text) => ` data-tip="${esc(text)}"`;
   const wl = (id, label, tipText) => `<a class="wl" data-act="wiki" data-id="${esc(id)}"${tipText ? tip(tipText) : ''}>${esc(label)}</a>`;
   // What a sync point asks for, said from its requirement, so the hint can never differ from the rule. All the keys of a requirement must hold, any lists alternatives.
-  const jobNames = (() => { const m = {}; for (const [sid, s] of Object.entries(D.get('staff.staff'))) s.jobs.forEach((j, i) => { m[j] = m[j] || T.staff[sid].jobs[i]; }); return m; })();
+  // A job is named from the shared list of jobs, text.jobs, in every language; a job missing there is named as the first employee who has it names it.
+  const jobNames = (() => { const m = { ...(T.jobs || {}) }; for (const [sid, s] of Object.entries(D.get('staff.staff'))) s.jobs.forEach((j, i) => { m[j] = m[j] || T.staff[sid].jobs[i]; }); return m; })();
   const reqClauses = (req) => Object.entries(req).map(([k, v]) => {
     const S_ = U.stars;
     if (k === 'stat') return Object.entries(v).map(([s, n]) => S_.need_stat.replace('{s}', T.stats[s]).replace('{n}', String(n))).join(S_.need_and);
@@ -122,11 +123,16 @@ export function createUI(D, ctx, DEV = false) {
     const R = D.get('config.body.resist');
     const field = D.get('config.channels.trait_resist.field');
     const traits = D.get('staff.traits');
+    const inv = ctx.S().inv;
+    const part = (label, names, cls) => (names.length ? `<span class="${cls}">${esc(label)}${COLON}${esc(names.join(SEP))}</span>` : '');
     return Object.entries(base).map(([c, lv]) => {
-      const items = Object.entries(D.get('items')).filter(([, it]) => it.playable && !it.retired && !it.implant && it.channels?.includes(c)).map(([k]) => T.items[k].name);
+      // every item that eases the channel is named, those in stock apart from those the agency lacks
+      const items = Object.entries(D.get('items')).filter(([, it]) => it.playable && !it.retired && !it.implant && it.channels?.includes(c)).map(([k]) => k);
+      const have = items.filter((k) => (inv[k] || 0) > 0).map((k) => T.items[k].name);
+      const lack = items.filter((k) => !((inv[k] || 0) > 0)).map((k) => T.items[k].name);
       const eased = Object.keys(traits).filter((t) => traits[t][field]?.[c]).map((t) => T.traits[t]);
-      const by = [T.stats[R.by_channel[c] || R.attr], ...items, ...eased].join(SEP);
-      return `<li>${esc(U.dispatch.channel_names[c] + ' ' + U.dispatch.channel_levels[lv])}${COLON}<span class="muted">${esc(by)}</span></li>`;
+      const parts = [esc(T.stats[R.by_channel[c] || R.attr]), part(U.dispatch.press_have, have, ''), part(U.dispatch.press_lack, lack, 'muted'), part(U.dispatch.press_traits, eased, '')].filter(Boolean);
+      return `<li>${esc(U.dispatch.channel_names[c] + ' ' + U.dispatch.channel_levels[lv])}${COLON}${parts.join(U.fmt.semi)}</li>`;
     }).join('');
   }
   const statsLine = (stats) => D.get('staff.attributes').map((k) => `${T.stats[k]} ${r1(stats[k])}`).join(' · ');
@@ -1134,7 +1140,7 @@ export function createUI(D, ctx, DEV = false) {
     const H = U.home;
     fixForm();
     return `
-      <p class="lead" style="margin-top:0">${esc(H.lead)}</p>
+      <ul class="lead" style="margin-top:0">${H.lead.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
       <div class="sec" id="home-map">${U.dispatch.era}</div>
       ${worldMap.html()}
       <div class="home-split">

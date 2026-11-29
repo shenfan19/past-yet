@@ -6460,9 +6460,106 @@ identities:
   local_scholar:
     name: 読み書きのできる土地の者
     cover: '{staff}は多少の学問があり、読み書きと計算ができると話した。'
+jobs:
+  nurse: 看護師
+  caregiver: 介護士
+  builder: 建設作業員
+  scaffolder: とび職
+  antique_dealer: 古物商
+  restorer: 修復師
+  midwife: 助産師
+  programmer: ソフトウェアエンジニア
+  sysadmin: システム管理者
+  teacher: 教師
+  tutor: 家庭教師
+  embroiderer: 刺繍職人
+  driver: 運転手
+  mechanic: 整備士
+  painter: 画家
+  illustrator: イラストレーター
+  student: 学生
+  carpenter: 大工
+  shipwright: 船大工
+  woodcarver: 木彫り職人
+  pharmacist: 薬剤師
+  shopkeeper: 店主
+  musician: 音楽家
+  dishwasher: 皿洗い
+  physician: 医師
+  lecturer: 講師
+  journalist: 記者
+  radio_host: ラジオパーソナリティ
+  chef: 料理長
+  stall_keeper: 露店主
+  sailor: 船乗り
+  net_mender: 網繕い職人
+  archivist: アーキビスト
+  translator: 翻訳者
+  farmhand: 農場の手伝い
+  data_analyst: データアナリスト
+  fisher: 漁師
+  ferryman: 渡し守
+  accountant: 会計士
+  tax_preparer: 税務代行
+  farmer: 農家
+  dairy_farmer: 酪農家
+  tailor: 仕立て屋
+  sewing_teacher: 裁縫の先生
+  hardware_shop_assistant: 金物店の店員
+  proofreader: 校正者
+  electrician: 電気工
+  pump_repairer: ポンプ修理工
+  courier: 配達員
+  warehouse_loader: 倉庫作業員
+  villager: 村人
+  ferry_pilot: フェリー操縦士
+  fisherman: 漁民
+  street_food_seller: 屋台の売り手
+  waitress: ウェイター
+  cook: 料理人
+  former_monk: 元僧侶
+  retired_engineer: 退職した技術者
+  office_worker: 会社員
+  writer: 作家
+  garment_worker: 縫製工
+  doctor: 医者
+  medical_teacher: 医学教師
+  bookseller: 書店主
+  architecture_intern: 建築実習生
+  geologist: 地質学者
+  mining_consultant: 鉱業コンサルタント
+  civil_engineer: 土木技術者
+  site_manager: 現場監督
+  coffee_farmer: コーヒー農家
+  cooperative_member: 協同組合員
+  tour_guide: ツアーガイド
+  shop_assistant: 店員
+  union_organizer: 労働組合の組織者
+  factory_worker: 工場労働者
+  market_trader: 市場の商人
+  seamstress: お針子
+  baker: パン職人
+  street_vendor: 行商人
+  biologist: 生物学者
+  university_lecturer: 大学講師
+  shepherd: 羊飼い
+  potato_farmer: ジャガイモ農家
+  paramedic: 救急隊員
+  rideshare_driver: ライドシェア運転手
+  bush_pilot: ブッシュパイロット
+  flight_instructor: 飛行教官
+  navigator: 航海士
+  modelling_scientist: モデリング研究者
+  game_designer: ゲームデザイナー
 staff:
   s_hiroshi:
     name: 田辺宏
+stats:
+  constitution: 体質
+  wit: 聡明さ
+  finesse: 巧みさ
+  will: 意志
+  luck: 運
 eras:
   sun_yat_sen_1924:
     story_prose:
@@ -8827,10 +8924,40 @@ ui:
     idle: 待機時に停止
     idle_paused: 待機中につき停止
     idle_tip: 出張中や休養中の職員がいないと時計が止まります。出張や休養が始まると再開します。
+  dispatch:
+    story: 物語
+    pressure: この旅の負荷
+    character: 歴史上の人物
+    relic: 遺物
+    owned: 所持
+    ideas: 持っていける発想
+    travel_time: 予定滞在：事務所 {n} 日 · 歴史 {h} 日
+    press_have: 在庫あり
+    press_lack: 不足
+    press_traits: 特性
+    channel_names:
+      W: 悪い水
+      E: 疫病
+      H: 暑さと渇き
+      C: 寒さ
+      A: 高地
+      L: 重労働
+      V: 徹夜
+      G: 悲嘆
+      S: 敵意
+      'Y': 飢え
+      T: 毒
+    channel_levels:
+      '1': 軽
+      '2': 中
+      '3': 重
   enc:
     context_echoes: 関連する歴史資料からの引用
   home:
-    lead: あなたはスタッフを過去へ送り出す時間旅行事務所の所長です。地図で場所と年を選び、行く人と持ち物を決めて送り出し、起こるべき歴史を守り、残された悔いを埋めます。帰ってきたスタッフは時間エネルギーを、ときには骨董も持ち帰り、骨董を固定すれば新しい場所が開きます。時間エネルギーが十分にたまれば、自分の時代に帰って家族に会えます。
+    lead:
+      - あなたは時間旅行事務所の所長。歴史の一場面を選び、スタッフを送り出す。
+      - 起こるべきことを守り、残された悔いを埋める。
+      - 時間エネルギーと骨董を持ち帰る。骨董は新しい場所を開き、エネルギーがたまれば家に帰れる。
   nav:
     back: 戻る
     forward: 進む
@@ -8907,6 +9034,17 @@ ui:
     fiction_note: 架空のストーリー展開はAIが生成しています。史実の細部には誤りや未確認の点があるかもしれません。
     feedback_note: 不快な表現や権利侵害の疑いがあれば、公式サイトの「このゲームについて」から作者にご連絡ください。確認のうえ、該当箇所を速やかに削除します。
     description: 職員を過去へ送り、起こるはずの出来事を守り、歴史が残した心残りを埋めましょう。帰ってきた職員からは、旅の報告書が届きます。
+  stars:
+    points: 同期ポイント
+    regret_note: 星は二種類ある。守護の星は、記録に残る出来事をそのとおりに起こさせる星で、守れなければ同期が外れ、スタッフは送り返される。償いの星は、分岐の中で歴史が残した心残りを埋める星で、果たせなくても失うのはその星だけ。
+    need: '{x}'
+    need_or: または
+    need_and: ' '
+    need_stat: '{s}{n}'
+    need_trait: '{t}'
+    need_job: '{j}'
+    need_gear: '{i}'
+    need_luck: 運
   welcome:
     story:
       - あなたは時間旅行事務所の所長です。スタッフを雇い、過去へ送り出します。
@@ -8942,3 +9080,130 @@ ui:
     - line: 古い地図には、家へ帰る道がまだ残っている。
     - line: 番地は変わった。午後の光は今も同じ場所に差す。
     - line: 次は、ずっと昔です。
+items:
+  ors_pack:
+    name: 経口補水塩
+  chlorine_tablet:
+    name: 塩素錠
+  handbook:
+    name: 現代医療ハンドブック
+  recall_charm:
+    name: 帰還の護符
+  radiation_shield:
+    name: 放射線遮蔽器
+  antibiotic:
+    name: 抗生物質
+  mosquito_net:
+    name: 蚊帳
+  face_mask:
+    name: 医療用マスク
+  water_flask:
+    name: 保温水筒
+  warm_blanket:
+    name: 保温毛布
+  neural_chip:
+    name: 義体ニューラルチップ
+  oxygen_can:
+    name: 携帯酸素缶
+  cyber_lung:
+    name: 義体バイオニック肺
+  painkiller:
+    name: 鎮痛薬
+  holo_cloak:
+    name: ホログラムマント
+  pack_frame:
+    name: 背負子
+  caffeine_tablet:
+    name: カフェイン錠
+  golden_apple:
+    name: 黄金のリンゴ
+  headlamp:
+    name: ヘッドランプ
+  thermal_suit:
+    name: 恒温スーツ
+  voice_recorder:
+    name: ボイスレコーダー
+  water_station:
+    name: 浄水ステーション
+  nutrient_synth:
+    name: 栄養合成機
+  ar_glasses:
+    name: ARグラス
+  period_costume:
+    name: 時代衣装
+  gift_box:
+    name: ギフトボックス
+  sleep_regulator:
+    name: 睡眠調整器
+  exoskeleton:
+    name: 外骨格
+  magnifier:
+    name: 虫眼鏡
+  calm_patch:
+    name: 情緒安定パッチ
+  notebook_pen:
+    name: ノートとペン
+  hologram_projector:
+    name: ホログラム投影機
+  vitamin_c:
+    name: ビタミンC錠
+  hardtack:
+    name: 乾パン
+  nano_kit:
+    name: ナノ医療キット
+  gas_mask:
+    name: ガスマスク
+  scout_drone:
+    name: 偵察ドローン
+  first_aid_kit:
+    name: 救急セット
+  compass:
+    name: 方位磁針
+traits:
+  kind: 優しい
+  curious: 好奇心旺盛
+  glib: 口が達者
+  sensitive: 繊細
+  bold: 大胆
+  patient: 辛抱強い
+  methodical: 几帳面
+  hardy: 頑健
+  charismatic: カリスマ
+  quiet: 物静か
+  wanderer: 放浪者
+  attached: 情に厚い
+  streetwise: 世慣れ
+  scholarly: 博識
+  handy: 手先が器用
+  artistic: 芸術肌
+  calm: 冷静
+  cosmopolitan: 見聞が広い
+  cheerful: 朗らか
+  vigil: 夜型
+  faithful: 信心深い
+  skeptical: 懐疑的
+  ambitious: 野心家
+trait_notes:
+  kind: {}
+  curious: {}
+  glib: {}
+  sensitive: {}
+  bold: {}
+  patient: {}
+  methodical: {}
+  hardy: {}
+  charismatic: {}
+  quiet: {}
+  wanderer: {}
+  attached: {}
+  streetwise: {}
+  scholarly: {}
+  handy: {}
+  artistic: {}
+  calm: {}
+  cosmopolitan: {}
+  cheerful: {}
+  vigil: {}
+  faithful: {}
+  skeptical: {}
+  ambitious: {}

@@ -6469,6 +6469,103 @@ catalog:
       stain: '{staff} ayuda a un estudiante a poner unos trozos de tejido en un frasco con dicromato. El estudiante avisa de que hay que dejarlo quieto hasta la semana que viene. A quien lo abra por curiosidad le tocará cortar las cien secciones siguientes.'
       ticket: '{staff} acompaña al estudiante a la estación para preguntar cuánto cuesta el billete a Berlín. Cuando el taquillero dice el precio, el estudiante silba y, de camino a casa, cuenta con los dedos cuántos números de la revista podrían imprimir con ese dinero.'
       rain: En noviembre llueve en Barcelona. {staff} ayuda al estudiante a recoger las láminas que se secan en el alféizar. El estudiante las cuenta dos veces antes de cerrar la contraventana.
+jobs:
+  nurse: Enfermero
+  caregiver: Cuidador
+  builder: Albañil
+  scaffolder: Andamiero
+  antique_dealer: Anticuario
+  restorer: Restaurador
+  midwife: Partera
+  programmer: Ingeniero de software
+  sysadmin: Administrador de sistemas
+  teacher: Profesor
+  tutor: Profesor particular
+  embroiderer: Bordador
+  driver: Conductor
+  mechanic: Mecánico
+  painter: Pintor
+  illustrator: Ilustrador
+  student: Estudiante
+  carpenter: Carpintero
+  shipwright: Carpintero de ribera
+  woodcarver: Tallista
+  pharmacist: Farmacéutico
+  shopkeeper: Tendero
+  musician: Músico
+  dishwasher: Friegaplatos
+  physician: Médico
+  lecturer: Docente
+  journalist: Periodista
+  radio_host: Locutor de radio
+  chef: Chef
+  stall_keeper: Puestero
+  sailor: Marinero
+  net_mender: Remendador de redes
+  archivist: Archivero
+  translator: Traductor
+  farmhand: Peón agrícola
+  data_analyst: Analista de datos
+  fisher: Pescador
+  ferryman: Barquero
+  accountant: Contable
+  tax_preparer: Gestor fiscal
+  farmer: Agricultor
+  dairy_farmer: Ganadero lechero
+  tailor: Sastre
+  sewing_teacher: Profesor de costura
+  hardware_shop_assistant: Dependiente de ferretería
+  proofreader: Corrector
+  electrician: Electricista
+  pump_repairer: Reparador de bombas
+  courier: Mensajero
+  warehouse_loader: Mozo de almacén
+  villager: Aldeano
+  ferry_pilot: Patrón de ferri
+  fisherman: Pescador
+  street_food_seller: Vendedor de comida callejera
+  waitress: Camarero
+  cook: Cocinero
+  former_monk: Exmonje
+  retired_engineer: Ingeniero jubilado
+  office_worker: Oficinista
+  writer: Escritor
+  garment_worker: Obrero textil
+  doctor: Médico
+  medical_teacher: Profesor de medicina
+  bookseller: Librero
+  architecture_intern: Becario de arquitectura
+  geologist: Geólogo
+  mining_consultant: Consultor minero
+  civil_engineer: Ingeniero civil
+  site_manager: Jefe de obra
+  coffee_farmer: Caficultor
+  cooperative_member: Cooperativista
+  tour_guide: Guía turístico
+  shop_assistant: Dependiente
+  union_organizer: Sindicalista
+  factory_worker: Obrero de fábrica
+  market_trader: Comerciante de mercado
+  seamstress: Costurera
+  baker: Panadero
+  street_vendor: Vendedor ambulante
+  biologist: Biólogo
+  university_lecturer: Profesor universitario
+  shepherd: Pastor
+  potato_farmer: Cultivador de papas
+  paramedic: Paramédico
+  rideshare_driver: Conductor de VTC
+  bush_pilot: Piloto de monte
+  flight_instructor: Instructor de vuelo
+  navigator: Navegante
+  modelling_scientist: Científico de modelos
+  game_designer: Diseñador de juegos
+stats:
+  constitution: Constitución
+  wit: Ingenio
+  finesse: Destreza
+  will: Voluntad
+  luck: Suerte
 eras:
   sun_yat_sen_1924:
     story_prose:
@@ -8833,10 +8930,40 @@ ui:
     idle: Pausa en espera
     idle_paused: En pausa por inactividad
     idle_tip: Pausa el reloj si nadie está de viaje ni descansando. Se reanuda al comenzar una misión o un descanso.
+  dispatch:
+    story: Historia
+    pressure: Presiones del lugar
+    character: Personaje histórico
+    relic: Reliquia
+    owned: En posesión
+    ideas: Ideas que pueden llevar
+    travel_time: 'Estancia prevista: {n} días en la agencia · {h} días históricos'
+    press_have: en stock
+    press_lack: falta
+    press_traits: rasgos
+    channel_names:
+      W: agua insalubre
+      E: enfermedad
+      H: calor y sed
+      C: frío
+      A: altitud
+      L: trabajo duro
+      V: noches en vela
+      G: duelo
+      S: hostilidad
+      'Y': hambre
+      T: veneno
+    channel_levels:
+      '1': leve
+      '2': moderada
+      '3': fuerte
   enc:
     context_echoes: Citas históricas relacionadas
   home:
-    lead: 'Diriges una agencia que envía a sus empleados al pasado: elige en el mapa un lugar y un año, decide quién va y qué lleva, mantén la historia en su curso y repara los pesares que dejó; al volver, los viajeros traen energía temporal y a veces una antigüedad, y anclar una antigüedad abre un lugar nuevo; reúne suficiente energía temporal y podrás volver a tu propio tiempo con tu familia.'
+    lead:
+      - 'Diriges una agencia de viajes en el tiempo: elige un momento de la historia y envía allí a un empleado.'
+      - Protege lo que debe ocurrir y repara lo que quedó pendiente.
+      - Trae energía temporal y antigüedades; las antigüedades abren lugares nuevos y con suficiente energía vuelves a casa.
   nav:
     back: Atrás
     forward: Adelante
@@ -8899,6 +9026,17 @@ ui:
     fiction_note: Las tramas ficticias se generan con IA, y los detalles históricos pueden contener errores o no estar verificados.
     feedback_note: Si algún contenido resulta ofensivo o vulnera tus derechos, contacta con el autor desde «Acerca del juego» en el sitio del juego. Tras verificarlo, se retirará cuanto antes.
     description: Envía a tu personal al pasado para preservar el curso de la historia o reparar lo que quedó pendiente. Lee los informes que traigan de vuelta.
+  stars:
+    points: Puntos de sincronía
+    regret_note: Hay dos clases de estrellas. Una estrella de guarda mantiene un hecho documentado tal como ocurrió; si se falla, el viaje se desincroniza y el empleado vuelve. Una estrella de enmienda repara en una rama lo que la historia dejó pendiente; si se falla, solo cuesta esa estrella.
+    need: '{x}'
+    need_or: ' o '
+    need_and: ' '
+    need_stat: '{s} {n}'
+    need_trait: '{t}'
+    need_job: '{j}'
+    need_gear: '{i}'
+    need_luck: suerte
   welcome:
     story:
       - Diriges una agencia de viajes en el tiempo. Contrata empleados y envíalos al pasado.
@@ -8934,3 +9072,130 @@ ui:
     - line: En el mapa antiguo aún está el camino de vuelta a casa.
     - line: Cambió el número de la casa. La luz de la tarde sigue cayendo en el mismo sitio.
     - line: 'Próxima parada: hace mucho tiempo.'
+items:
+  ors_pack:
+    name: Sales de rehidratación oral
+  chlorine_tablet:
+    name: Pastilla de cloro
+  handbook:
+    name: Manual de cuidados modernos
+  recall_charm:
+    name: Amuleto de retorno
+  radiation_shield:
+    name: Escudo antirradiación
+  antibiotic:
+    name: Antibiótico
+  mosquito_net:
+    name: Mosquitero
+  face_mask:
+    name: Mascarilla médica
+  water_flask:
+    name: Termo
+  warm_blanket:
+    name: Manta térmica
+  neural_chip:
+    name: Chip neuronal cibernético
+  oxygen_can:
+    name: Bombona de oxígeno portátil
+  cyber_lung:
+    name: Pulmón biónico cibernético
+  painkiller:
+    name: Analgésico
+  holo_cloak:
+    name: Capa holográfica
+  pack_frame:
+    name: Armazón de carga
+  caffeine_tablet:
+    name: Pastilla de cafeína
+  golden_apple:
+    name: Manzana dorada
+  headlamp:
+    name: Linterna frontal
+  thermal_suit:
+    name: Traje térmico
+  voice_recorder:
+    name: Grabadora de voz
+  water_station:
+    name: Estación potabilizadora
+  nutrient_synth:
+    name: Sintetizador de nutrientes
+  ar_glasses:
+    name: Gafas de realidad aumentada
+  period_costume:
+    name: Traje de época
+  gift_box:
+    name: Caja de regalo
+  sleep_regulator:
+    name: Regulador del sueño
+  exoskeleton:
+    name: Exoesqueleto
+  magnifier:
+    name: Lupa
+  calm_patch:
+    name: Parche calmante
+  notebook_pen:
+    name: Cuaderno y bolígrafo
+  hologram_projector:
+    name: Proyector holográfico
+  vitamin_c:
+    name: Pastillas de vitamina C
+  hardtack:
+    name: Galletas compactas
+  nano_kit:
+    name: Botiquín nanomédico
+  gas_mask:
+    name: Máscara antigás
+  scout_drone:
+    name: Dron explorador
+  first_aid_kit:
+    name: Botiquín de primeros auxilios
+  compass:
+    name: Brújula
+traits:
+  kind: Bondadoso
+  curious: Curioso
+  glib: Pico de oro
+  sensitive: Sensible
+  bold: Audaz
+  patient: Paciente
+  methodical: Metódico
+  hardy: Resistente
+  charismatic: Carismático
+  quiet: Callado
+  wanderer: Errante
+  attached: Apegado
+  streetwise: Espabilado
+  scholarly: Erudito
+  handy: Mañoso
+  artistic: Artístico
+  calm: Sereno
+  cosmopolitan: Cosmopolita
+  cheerful: Alegre
+  vigil: Noctámbulo
+  faithful: Creyente
+  skeptical: Escéptico
+  ambitious: Ambicioso
+trait_notes:
+  kind: {}
+  curious: {}
+  glib: {}
+  sensitive: {}
+  bold: {}
+  patient: {}
+  methodical: {}
+  hardy: {}
+  charismatic: {}
+  quiet: {}
+  wanderer: {}
+  attached: {}
+  streetwise: {}
+  scholarly: {}
+  handy: {}
+  artistic: {}
+  calm: {}
+  cosmopolitan: {}
+  cheerful: {}
+  vigil: {}
+  faithful: {}
+  skeptical: {}
+  ambitious: {}

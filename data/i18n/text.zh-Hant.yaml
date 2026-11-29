@@ -6454,6 +6454,103 @@ catalog:
       slope: '{staff}在解脫林門檻上另抽出一張紙。還書單進了木匣，記路用的那張留在手裡。'
     remarks:
       trait_methodical: '{staff}在草圖上多畫了一個箭頭，下一位走到岔口便知道哪邊是上坡。'
+jobs:
+  nurse: 護理師
+  caregiver: 照護員
+  builder: 建築工人
+  scaffolder: 鷹架工
+  antique_dealer: 舊貨商
+  restorer: 修復匠
+  midwife: 助產士
+  programmer: 軟體工程師
+  sysadmin: 系統管理員
+  teacher: 教師
+  tutor: 家教
+  embroiderer: 刺繡師
+  driver: 司機
+  mechanic: 機修工
+  painter: 畫家
+  illustrator: 插畫師
+  student: 學生
+  carpenter: 木匠
+  shipwright: 造船匠
+  woodcarver: 木雕匠
+  pharmacist: 藥劑師
+  shopkeeper: 店主
+  musician: 樂手
+  dishwasher: 洗碗工
+  physician: 醫師
+  lecturer: 講師
+  journalist: 記者
+  radio_host: 電台主持
+  chef: 廚師
+  stall_keeper: 攤主
+  sailor: 船員
+  net_mender: 補網匠
+  archivist: 檔案員
+  translator: 翻譯
+  farmhand: 農場幫工
+  data_analyst: 資料分析師
+  fisher: 漁夫
+  ferryman: 擺渡人
+  accountant: 會計
+  tax_preparer: 報稅代辦
+  farmer: 農民
+  dairy_farmer: 酪農
+  tailor: 裁縫
+  sewing_teacher: 縫紉教師
+  hardware_shop_assistant: 五金行店員
+  proofreader: 校對
+  electrician: 電工
+  pump_repairer: 水泵修理工
+  courier: 快遞員
+  warehouse_loader: 倉庫裝卸工
+  villager: 村民
+  ferry_pilot: 渡輪駕駛員
+  fisherman: 漁民
+  street_food_seller: 街頭小吃攤主
+  waitress: 餐廳服務員
+  cook: 廚師
+  former_monk: 還俗僧人
+  retired_engineer: 退休工程師
+  office_worker: 公司職員
+  writer: 作家
+  garment_worker: 製衣工人
+  doctor: 醫生
+  medical_teacher: 醫學教師
+  bookseller: 書商
+  architecture_intern: 建築實習生
+  geologist: 地質學家
+  mining_consultant: 礦業顧問
+  civil_engineer: 土木工程師
+  site_manager: 工地經理
+  coffee_farmer: 咖啡農
+  cooperative_member: 合作社社員
+  tour_guide: 導遊
+  shop_assistant: 店員
+  union_organizer: 工會組織者
+  factory_worker: 工廠工人
+  market_trader: 市場商販
+  seamstress: 縫紉工
+  baker: 麵包師
+  street_vendor: 街頭小販
+  biologist: 生物學家
+  university_lecturer: 大學講師
+  shepherd: 牧羊人
+  potato_farmer: 馬鈴薯農
+  paramedic: 救護員
+  rideshare_driver: 網約車司機
+  bush_pilot: 叢林飛行員
+  flight_instructor: 飛行教官
+  navigator: 航海領航員
+  modelling_scientist: 建模研究員
+  game_designer: 遊戲設計師
+stats:
+  constitution: 體質
+  wit: 聰慧
+  finesse: 靈巧
+  will: 意志
+  luck: 幸運
 eras:
   sun_yat_sen_1924:
     story_prose:
@@ -8823,10 +8920,40 @@ ui:
     idle: 空閒暫停
     idle_paused: 空閒已暫停
     idle_tip: 沒有員工出差或休整時暫停。派出員工，或領取報告後有人開始休整時，時鐘會繼續。
+  dispatch:
+    story: 故事
+    pressure: 此行壓力
+    character: 歷史人物
+    relic: 遺物
+    owned: 已擁有
+    ideas: 可帶上的想法
+    travel_time: 計劃停留：事務所 {n} 天 · 歷史 {h} 天
+    press_have: 有
+    press_lack: 缺
+    press_traits: 特質
+    channel_names:
+      W: 水源
+      E: 疫病
+      H: 炎熱缺水
+      C: 嚴寒
+      A: 高原
+      L: 勞損
+      V: 熬夜
+      G: 哀傷
+      S: 敵意
+      'Y': 飢餓
+      T: 毒物
+    channel_levels:
+      '1': 輕
+      '2': 中
+      '3': 重
   enc:
     context_echoes: 相關史料引文
   home:
-    lead: 你是穿越事務所的所長：在地圖上挑一個地點和年份，選好員工、帶上道具，派他們回到過去，守住該發生的歷史，彌補留下的遺憾；歸來的員工帶回時空能量，有時還有古董，錨定古董就能開放新的地方；攢夠時空能量，你就能回到自己的時空見家人。
+    lead:
+      - 你是穿越事務所的所長：挑一段歷史，派員工回去。
+      - 守住該發生的事，彌補留下的遺憾。
+      - 帶回時空能量和古董；古董開放新地點，能量攢夠就能回家。
   title: The Past Is Yet to Come
   nav:
     back: 返回
@@ -8886,6 +9013,17 @@ ui:
     fiction_note: 虛構劇情由 AI 生成，史實細節可能有誤或尚未核實。
     feedback_note: 如有冒犯或侵權，請透過官網「關於」頁聯絡作者。核實後會儘快移除相關內容。
     description: 派員工回到過去，守護本該發生的事，彌補歷史留下的遺憾，再讀他們帶回的報告。
+  stars:
+    points: 同步點
+    regret_note: 星分兩種。守護星：護住一件有記載的事照原樣發生，沒護住就同步失敗，員工被送回。彌補星：在分支裡補上一件遺憾，沒做到只少一顆星。
+    need: '{x}'
+    need_or: 或
+    need_and: ' '
+    need_stat: '{s}{n}'
+    need_trait: '{t}'
+    need_job: '{j}'
+    need_gear: '{i}'
+    need_luck: 運氣
   welcome:
     story:
       - 你是一家穿越事務所的所長，招募員工，派他們回到過去。
@@ -8921,3 +9059,130 @@ ui:
     - line: 舊地圖上，那條回家的路還在。
     - line: 門牌換了，下午的光還是落在原來的地方。
     - line: 下一站，是很久以前。
+items:
+  ors_pack:
+    name: 口服補液鹽
+  chlorine_tablet:
+    name: 氯片
+  handbook:
+    name: 現代醫護手冊
+  recall_charm:
+    name: 回收符
+  radiation_shield:
+    name: 輻射隔離器
+  antibiotic:
+    name: 抗生素
+  mosquito_net:
+    name: 蚊帳
+  face_mask:
+    name: 醫用口罩
+  water_flask:
+    name: 保溫水壺
+  warm_blanket:
+    name: 保暖毯
+  neural_chip:
+    name: 義體智能晶片
+  oxygen_can:
+    name: 便攜氧氣瓶
+  cyber_lung:
+    name: 義體仿生肺
+  painkiller:
+    name: 止痛藥
+  holo_cloak:
+    name: 全息斗篷
+  pack_frame:
+    name: 背架
+  caffeine_tablet:
+    name: 咖啡因片
+  golden_apple:
+    name: 金蘋果
+  headlamp:
+    name: 頭燈
+  thermal_suit:
+    name: 恆溫服
+  voice_recorder:
+    name: 錄音筆
+  water_station:
+    name: 淨水站
+  nutrient_synth:
+    name: 營養合成器
+  ar_glasses:
+    name: 擴增實境眼鏡
+  period_costume:
+    name: 仿古服飾
+  gift_box:
+    name: 禮品盒
+  sleep_regulator:
+    name: 睡眠調節器
+  exoskeleton:
+    name: 外骨骼
+  magnifier:
+    name: 放大鏡
+  calm_patch:
+    name: 情緒穩定貼片
+  notebook_pen:
+    name: 筆記本和筆
+  hologram_projector:
+    name: 全息投影儀
+  vitamin_c:
+    name: 維生素 C 片
+  hardtack:
+    name: 壓縮餅乾
+  nano_kit:
+    name: 奈米醫療箱
+  gas_mask:
+    name: 防毒面具
+  scout_drone:
+    name: 探路無人機
+  first_aid_kit:
+    name: 急救包
+  compass:
+    name: 指南針
+traits:
+  kind: 善良
+  curious: 好奇
+  glib: 口才好
+  sensitive: 敏感
+  bold: 勇敢
+  patient: 耐心
+  methodical: 條理
+  hardy: 強健
+  charismatic: 感召力
+  quiet: 沉靜
+  wanderer: 漂泊
+  attached: 重情
+  streetwise: 機靈
+  scholarly: 博學
+  handy: 手巧
+  artistic: 藝術感
+  calm: 沉著
+  cosmopolitan: 見多識廣
+  cheerful: 開朗
+  vigil: 夜貓子
+  faithful: 篤信
+  skeptical: 求證
+  ambitious: 進取
+trait_notes:
+  kind: {}
+  curious: {}
+  glib: {}
+  sensitive: {}
+  bold: {}
+  patient: {}
+  methodical: {}
+  hardy: {}
+  charismatic: {}
+  quiet: {}
+  wanderer: {}
+  attached: {}
+  streetwise: {}
+  scholarly: {}
+  handy: {}
+  artistic: {}
+  calm: {}
+  cosmopolitan: {}
+  cheerful: {}
+  vigil: {}
+  faithful: {}
+  skeptical: {}
+  ambitious: {}

@@ -6520,6 +6520,97 @@ identities:
   lodger:
     name: чужак, нашедший ночлег
     cover: '{staff} говорит, что здесь проездом и ищет, где пожить какое-то время.'
+jobs:
+  nurse: Медсестра
+  caregiver: Сиделка
+  builder: Строитель
+  scaffolder: Монтажник лесов
+  antique_dealer: Антиквар
+  restorer: Реставратор
+  midwife: Акушерка
+  programmer: Программист
+  sysadmin: Системный администратор
+  teacher: Учитель
+  tutor: Репетитор
+  embroiderer: Вышивальщица
+  driver: Водитель
+  mechanic: Механик
+  painter: Художник
+  illustrator: Иллюстратор
+  student: Студент
+  carpenter: Плотник
+  shipwright: Корабел
+  woodcarver: Резчик по дереву
+  pharmacist: Фармацевт
+  shopkeeper: Лавочник
+  musician: Музыкант
+  dishwasher: Посудомойщик
+  physician: Врач
+  lecturer: Преподаватель
+  journalist: Журналист
+  radio_host: Радиоведущий
+  chef: Шеф-повар
+  stall_keeper: Хозяин лотка
+  sailor: Моряк
+  net_mender: Починщик сетей
+  archivist: Архивист
+  translator: Переводчик
+  farmhand: Батрак
+  data_analyst: Аналитик данных
+  fisher: Рыбак
+  ferryman: Перевозчик
+  accountant: Бухгалтер
+  tax_preparer: Налоговый консультант
+  farmer: Фермер
+  dairy_farmer: Молочный фермер
+  tailor: Портной
+  sewing_teacher: Учитель шитья
+  hardware_shop_assistant: Продавец хозтоваров
+  proofreader: Корректор
+  electrician: Электрик
+  pump_repairer: Ремонтник насосов
+  courier: Курьер
+  warehouse_loader: Грузчик
+  villager: Сельский житель
+  ferry_pilot: Капитан парома
+  fisherman: Рыболов
+  street_food_seller: Торговец уличной едой
+  waitress: Официант
+  cook: Повар
+  former_monk: Бывший монах
+  retired_engineer: Инженер на пенсии
+  office_worker: Офисный работник
+  writer: Писатель
+  garment_worker: Швея
+  doctor: Врач
+  medical_teacher: Преподаватель медицины
+  bookseller: Книготорговец
+  architecture_intern: Стажёр-архитектор
+  geologist: Геолог
+  mining_consultant: Горный консультант
+  civil_engineer: Инженер-строитель
+  site_manager: Прораб
+  coffee_farmer: Кофейный фермер
+  cooperative_member: Член кооператива
+  tour_guide: Экскурсовод
+  shop_assistant: Продавец
+  union_organizer: Профсоюзный организатор
+  factory_worker: Рабочий завода
+  market_trader: Рыночный торговец
+  seamstress: Швея-портниха
+  baker: Пекарь
+  street_vendor: Уличный торговец
+  biologist: Биолог
+  university_lecturer: Преподаватель вуза
+  shepherd: Пастух
+  potato_farmer: Картофелевод
+  paramedic: Фельдшер скорой помощи
+  rideshare_driver: Водитель такси по приложению
+  bush_pilot: Пилот малой авиации
+  flight_instructor: Лётный инструктор
+  navigator: Штурман
+  modelling_scientist: Специалист по моделированию
+  game_designer: Геймдизайнер
 outcomes:
   desync:
     name: Рассинхронизация
@@ -7039,6 +7130,9 @@ ui:
     no_kit_needed: Коротким историям снаряжение не нужно.
     no_kit_stock: На складе нет ничего против этих тягот. Возможно, что-то найдётся в магазине.
     pressure: Тяготы здесь
+    press_have: есть
+    press_lack: нет
+    press_traits: черты
     pressure_left: Что останется с этим снаряжением
     pressure_none: всё снято
     pressure_hint: 'Телосложение — опора: чем оно выше, тем больше выдерживает тело; горе и враждебность встречают волей. Подходящие предметы, снаряжение и черта вроде «Странника» снимают целый уровень. Где давит сильно, слабый человек с пустыми руками редко дотягивает до конца.'
@@ -7157,7 +7251,10 @@ ui:
     weight: Вес
     max: Предел
   home:
-    lead: 'Вы руководите агентством, которое отправляет сотрудников в прошлое: выберите на карте место и год, решите, кто отправится и что возьмёт с собой, сохраните ход истории и исправьте оставленные ею сожаления; вернувшись, путешественники приносят энергию времени, а иногда и древность, и закреплённая древность открывает новое место; накопите достаточно энергии времени, и вы сможете вернуться в своё время к семье.'
+    lead:
+      - 'Вы руководите агентством путешествий во времени: выберите момент истории и отправьте туда сотрудника.'
+      - Сохраните то, что должно случиться, и исправьте оставшиеся сожаления.
+      - Привозите энергию времени и древности; древности открывают новые места, а с достаточной энергией вы вернётесь домой.
   lbox:
     chosen: Выбрано
     empty: Ничего не найдено
@@ -7783,6 +7880,133 @@ ui:
     - line: На старой карте дорога домой всё ещё есть.
     - line: Номер дома сменился. А послеполуденный свет падает на то же место.
     - line: Следующая остановка — давным-давно.
+items:
+  ors_pack:
+    name: Соли для пероральной регидратации
+  chlorine_tablet:
+    name: Хлорная таблетка
+  handbook:
+    name: Современный медицинский справочник
+  recall_charm:
+    name: Амулет возврата
+  radiation_shield:
+    name: Радиационный экран
+  antibiotic:
+    name: Антибиотик
+  mosquito_net:
+    name: Москитная сетка
+  face_mask:
+    name: Медицинская маска
+  water_flask:
+    name: Термос
+  warm_blanket:
+    name: Тёплое одеяло
+  neural_chip:
+    name: Кибернетический нейрочип
+  oxygen_can:
+    name: Баллончик с кислородом
+  cyber_lung:
+    name: Кибернетическое бионическое лёгкое
+  painkiller:
+    name: Обезболивающее
+  holo_cloak:
+    name: Голографический плащ
+  pack_frame:
+    name: Станковый рюкзак
+  caffeine_tablet:
+    name: Таблетка кофеина
+  golden_apple:
+    name: Золотое яблоко
+  headlamp:
+    name: Налобный фонарь
+  thermal_suit:
+    name: Термокостюм
+  voice_recorder:
+    name: Диктофон
+  water_station:
+    name: Станция очистки воды
+  nutrient_synth:
+    name: Синтезатор питательных веществ
+  ar_glasses:
+    name: Очки дополненной реальности
+  period_costume:
+    name: Старинный костюм
+  gift_box:
+    name: Подарочная коробка
+  sleep_regulator:
+    name: Регулятор сна
+  exoskeleton:
+    name: Экзоскелет
+  magnifier:
+    name: Лупа
+  calm_patch:
+    name: Успокаивающий пластырь
+  notebook_pen:
+    name: Блокнот и ручка
+  hologram_projector:
+    name: Голографический проектор
+  vitamin_c:
+    name: Таблетки витамина C
+  hardtack:
+    name: Галеты
+  nano_kit:
+    name: Наномедицинский набор
+  gas_mask:
+    name: Противогаз
+  scout_drone:
+    name: Дрон-разведчик
+  first_aid_kit:
+    name: Аптечка
+  compass:
+    name: Компас
+traits:
+  kind: Добрый
+  curious: Любознательный
+  glib: Красноречивый
+  sensitive: Чуткий
+  bold: Смелый
+  patient: Терпеливый
+  methodical: Методичный
+  hardy: Выносливый
+  charismatic: Харизматичный
+  quiet: Тихий
+  wanderer: Странник
+  attached: Привязчивый
+  streetwise: Смекалистый
+  scholarly: Начитанный
+  handy: Мастер на все руки
+  artistic: Артистичный
+  calm: Невозмутимый
+  cosmopolitan: Повидавший мир
+  cheerful: Жизнерадостный
+  vigil: Сова
+  faithful: Верующий
+  skeptical: Скептик
+  ambitious: Честолюбивый
+trait_notes:
+  kind: {}
+  curious: {}
+  glib: {}
+  sensitive: {}
+  bold: {}
+  patient: {}
+  methodical: {}
+  hardy: {}
+  charismatic: {}
+  quiet: {}
+  wanderer: {}
+  attached: {}
+  streetwise: {}
+  scholarly: {}
+  handy: {}
+  artistic: {}
+  calm: {}
+  cosmopolitan: {}
+  cheerful: {}
+  vigil: {}
+  faithful: {}
+  skeptical: {}
+  ambitious: {}
 quotes:
   abel_froland_masters:
     who: Нильс Хенрик Абель

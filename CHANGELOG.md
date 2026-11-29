@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.0, 2026-11-29
+
+- The introduction at the top of the page is now three short lines.
+- Each pressure on a story card names every item that eases it, those in stock apart from those the agency lacks, then the traits.
+- Sync point needs, pressures and the story card labels now read in all eight languages. Jobs come from one shared list of job names, and the names of traits, items and attributes are translated into Traditional Chinese, French, Spanish, Japanese, Korean and Russian.
+
 ## 0.17.0, 2026-11-29
 
 - Story cards are shorter. The planned stay sits beside the year and place. Each pressure is one line listing what meets it: the attribute, the items and the traits that ease it. Each sync point names what it needs in a few words, such as Methodical Dextrous Will 6. The best result, the antique find chance, the long notes on pressure and special equipment, and the line on the two kinds of stars are gone; the difference between guard and mend stars is in the tooltip of their sign.

@@ -6473,6 +6473,103 @@ identities:
   lodger:
     name: personne de passage
     cover: '{staff} dit chercher un endroit où passer quelques jours.'
+jobs:
+  nurse: Infirmier
+  caregiver: Aide-soignant
+  builder: Ouvrier du bâtiment
+  scaffolder: Échafaudeur
+  antique_dealer: Brocanteur
+  restorer: Restaurateur
+  midwife: Sage-femme
+  programmer: Ingénieur logiciel
+  sysadmin: Administrateur système
+  teacher: Enseignant
+  tutor: Précepteur
+  embroiderer: Brodeur
+  driver: Chauffeur
+  mechanic: Mécanicien
+  painter: Peintre
+  illustrator: Illustrateur
+  student: Étudiant
+  carpenter: Charpentier
+  shipwright: Charpentier de marine
+  woodcarver: Sculpteur sur bois
+  pharmacist: Pharmacien
+  shopkeeper: Commerçant
+  musician: Musicien
+  dishwasher: Plongeur
+  physician: Médecin
+  lecturer: Chargé de cours
+  journalist: Journaliste
+  radio_host: Animateur radio
+  chef: Chef cuisinier
+  stall_keeper: Tenancier d’étal
+  sailor: Marin
+  net_mender: Ramendeur
+  archivist: Archiviste
+  translator: Traducteur
+  farmhand: Ouvrier agricole
+  data_analyst: Analyste de données
+  fisher: Pêcheur
+  ferryman: Passeur
+  accountant: Comptable
+  tax_preparer: Conseiller fiscal
+  farmer: Agriculteur
+  dairy_farmer: Éleveur laitier
+  tailor: Tailleur
+  sewing_teacher: Professeur de couture
+  hardware_shop_assistant: Vendeur en quincaillerie
+  proofreader: Correcteur
+  electrician: Électricien
+  pump_repairer: Réparateur de pompes
+  courier: Coursier
+  warehouse_loader: Manutentionnaire
+  villager: Villageois
+  ferry_pilot: Pilote de ferry
+  fisherman: Pêcheur
+  street_food_seller: Marchand de cuisine de rue
+  waitress: Serveur
+  cook: Cuisinier
+  former_monk: Ancien moine
+  retired_engineer: Ingénieur retraité
+  office_worker: Employé de bureau
+  writer: Écrivain
+  garment_worker: Ouvrier du textile
+  doctor: Médecin
+  medical_teacher: Enseignant en médecine
+  bookseller: Libraire
+  architecture_intern: Stagiaire en architecture
+  geologist: Géologue
+  mining_consultant: Consultant minier
+  civil_engineer: Ingénieur civil
+  site_manager: Chef de chantier
+  coffee_farmer: Caféiculteur
+  cooperative_member: Coopérateur
+  tour_guide: Guide touristique
+  shop_assistant: Vendeur
+  union_organizer: Syndicaliste
+  factory_worker: Ouvrier d’usine
+  market_trader: Marchand de marché
+  seamstress: Couturière
+  baker: Boulanger
+  street_vendor: Vendeur de rue
+  biologist: Biologiste
+  university_lecturer: Enseignant universitaire
+  shepherd: Berger
+  potato_farmer: Cultivateur de pommes de terre
+  paramedic: Ambulancier
+  rideshare_driver: Chauffeur VTC
+  bush_pilot: Pilote de brousse
+  flight_instructor: Instructeur de vol
+  navigator: Navigateur
+  modelling_scientist: Modélisateur
+  game_designer: Concepteur de jeux
+stats:
+  constitution: Constitution
+  wit: Esprit
+  finesse: Adresse
+  will: Volonté
+  luck: Chance
 eras:
   sun_yat_sen_1924:
     story_prose:
@@ -8837,10 +8934,40 @@ ui:
     idle: Pause à vide
     idle_paused: En pause, équipe disponible
     idle_tip: Met l’horloge en pause quand personne n’est en mission ni en repos. Elle repart dès qu’une mission ou une période de repos commence.
+  dispatch:
+    story: Histoire
+    pressure: Pressions sur place
+    character: Personnage historique
+    relic: Relique
+    owned: Possédé
+    ideas: Idées qu’ils peuvent apporter
+    travel_time: 'Séjour prévu : {n} jours à l’agence · {h} jours historiques'
+    press_have: en stock
+    press_lack: manquant
+    press_traits: traits
+    channel_names:
+      W: eau insalubre
+      E: maladie
+      H: chaleur et soif
+      C: froid
+      A: altitude
+      L: travail pénible
+      V: nuits blanches
+      G: deuil
+      S: hostilité
+      'Y': faim
+      T: poison
+    channel_levels:
+      '1': légère
+      '2': modérée
+      '3': forte
   enc:
     context_echoes: Citations historiques liées à cet événement
   home:
-    lead: 'Vous dirigez une agence qui envoie ses employés dans le passé : choisissez un lieu et une année sur la carte, désignez qui part et ce qu''il emporte, gardez l''histoire sur sa voie et réparez les regrets qu''elle a laissés ; au retour, les voyageurs rapportent de l''énergie temporelle et parfois une antiquité, et ancrer une antiquité ouvre un nouveau lieu ; réunissez assez d''énergie temporelle et vous pourrez rentrer à votre époque retrouver votre famille.'
+    lead:
+      - 'Vous dirigez une agence de voyage dans le temps : choisissez un moment de l’histoire et envoyez-y un employé.'
+      - Préservez ce qui doit arriver, réparez ce qui est resté inachevé.
+      - Rapportez énergie temporelle et antiquités ; les antiquités ouvrent de nouveaux lieux, et assez d’énergie vous ramène chez vous.
   nav:
     back: Précédent
     forward: Suivant
@@ -8917,6 +9044,17 @@ ui:
     fiction_note: Les branches fictives du récit sont générées par IA, et les détails historiques peuvent être erronés ou non vérifiés.
     feedback_note: Si un contenu est offensant ou porte atteinte à vos droits, contactez l’auteur via la rubrique « À propos » du site du jeu. Après vérification, le contenu concerné sera rapidement retiré.
     description: Envoyez vos employés dans le passé pour préserver le cours de l’histoire ou réparer certains de ses torts. Lisez les rapports à leur retour.
+  stars:
+    points: Points de synchronisation
+    regret_note: Il y a deux sortes d’étoiles. Une étoile de garde maintient un événement attesté tel qu’il s’est produit ; manquée, le voyage se désynchronise et l’employé est renvoyé. Une étoile de réparation corrige, dans une branche, ce que l’histoire a laissé inachevé ; manquée, elle ne coûte que cette étoile.
+    need: '{x}'
+    need_or: ' ou '
+    need_and: ' '
+    need_stat: '{s} {n}'
+    need_trait: '{t}'
+    need_job: '{j}'
+    need_gear: '{i}'
+    need_luck: chance
   welcome:
     story:
       - À la tête d’une agence de voyage dans le temps, recrutez des employés et envoyez-les dans le passé.
@@ -8952,3 +9090,130 @@ ui:
     - line: Sur la vieille carte, le chemin du retour est toujours là.
     - line: Le numéro a changé. La lumière de l’après-midi tombe toujours au même endroit.
     - line: 'Prochain arrêt : il y a longtemps.'
+items:
+  ors_pack:
+    name: Sels de réhydratation orale
+  chlorine_tablet:
+    name: Pastille de chlore
+  handbook:
+    name: Manuel de soins modernes
+  recall_charm:
+    name: Talisman de rappel
+  radiation_shield:
+    name: Bouclier anti-radiations
+  antibiotic:
+    name: Antibiotique
+  mosquito_net:
+    name: Moustiquaire
+  face_mask:
+    name: Masque chirurgical
+  water_flask:
+    name: Gourde isotherme
+  warm_blanket:
+    name: Couverture thermique
+  neural_chip:
+    name: Puce neurale cybernétique
+  oxygen_can:
+    name: Bouteille d’oxygène portable
+  cyber_lung:
+    name: Poumon bionique cybernétique
+  painkiller:
+    name: Antidouleur
+  holo_cloak:
+    name: Cape holographique
+  pack_frame:
+    name: Cadre de portage
+  caffeine_tablet:
+    name: Comprimé de caféine
+  golden_apple:
+    name: Pomme d’or
+  headlamp:
+    name: Lampe frontale
+  thermal_suit:
+    name: Combinaison thermique
+  voice_recorder:
+    name: Dictaphone
+  water_station:
+    name: Station de purification d’eau
+  nutrient_synth:
+    name: Synthétiseur de nutriments
+  ar_glasses:
+    name: Lunettes de réalité augmentée
+  period_costume:
+    name: Costume d’époque
+  gift_box:
+    name: Coffret cadeau
+  sleep_regulator:
+    name: Régulateur de sommeil
+  exoskeleton:
+    name: Exosquelette
+  magnifier:
+    name: Loupe
+  calm_patch:
+    name: Patch apaisant
+  notebook_pen:
+    name: Carnet et stylo
+  hologram_projector:
+    name: Projecteur holographique
+  vitamin_c:
+    name: Comprimés de vitamine C
+  hardtack:
+    name: Biscuits compressés
+  nano_kit:
+    name: Trousse médicale nano
+  gas_mask:
+    name: Masque à gaz
+  scout_drone:
+    name: Drone éclaireur
+  first_aid_kit:
+    name: Trousse de secours
+  compass:
+    name: Boussole
+traits:
+  kind: Bienveillant
+  curious: Curieux
+  glib: Beau parleur
+  sensitive: Sensible
+  bold: Audacieux
+  patient: Patient
+  methodical: Méthodique
+  hardy: Robuste
+  charismatic: Charismatique
+  quiet: Discret
+  wanderer: Vagabond
+  attached: Attaché
+  streetwise: Débrouillard
+  scholarly: Érudit
+  handy: Habile de ses mains
+  artistic: Artiste
+  calm: Calme
+  cosmopolitan: Cosmopolite
+  cheerful: Enjoué
+  vigil: Noctambule
+  faithful: Croyant
+  skeptical: Sceptique
+  ambitious: Ambitieux
+trait_notes:
+  kind: {}
+  curious: {}
+  glib: {}
+  sensitive: {}
+  bold: {}
+  patient: {}
+  methodical: {}
+  hardy: {}
+  charismatic: {}
+  quiet: {}
+  wanderer: {}
+  attached: {}
+  streetwise: {}
+  scholarly: {}
+  handy: {}
+  artistic: {}
+  calm: {}
+  cosmopolitan: {}
+  cheerful: {}
+  vigil: {}
+  faithful: {}
+  skeptical: {}
+  ambitious: {}
