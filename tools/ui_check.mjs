@@ -108,6 +108,17 @@ try {
     return f.name && f.name !== 'Test Founder' && Object.values(f.base).reduce((a, b) => a + b, 0) === 22 && new Set(f.traits).size === 2;
   }));
   await page.click('[data-act=welcomestart]');
+  // the game guide: the first tip points at the map, dismissing it puts it away in the save, short funds bring their tip back each time
+  await page.waitForSelector('#guide:not([hidden])');
+  ok('a new game opens with the guide pointing at the map', await page.locator('svg.map.guide-hl').count() === 1 && (await page.locator('#guide p').textContent()).length > 0);
+  await page.click('#guide [data-guide=ok]');
+  ok('a dismissed tip is put away in the save', await page.evaluate(() => window.__game.ctx.S().guide.seen.includes('pick_place')) && await page.locator('svg.map.guide-hl').count() === 0);
+  await page.evaluate(() => { const g = window.__game; g.ctx.S().funds = 1; g.ui.render(); });
+  ok('short funds bring a tip that points at the funds', await page.locator('#res-funds.guide-hl').count() === 1 && await page.locator('#guide:not([hidden])').count() === 1);
+  ok('the tip sits beside the control, not over it', await page.evaluate(() => { const a = document.getElementById('guide').getBoundingClientRect(), b = document.getElementById('res-funds').getBoundingClientRect(); return a.top >= b.bottom || a.bottom <= b.top; }));
+  await page.click('#guide [data-guide=off]');
+  ok('no more tips turns the guide off in the settings', await page.evaluate(() => window.__game.ctx.settings.get('guide') === false) && await page.locator('#guide:not([hidden])').count() === 0);
+  await page.evaluate(() => { const g = window.__game; g.ctx.S().funds = g.D.get('config.office.start_funds'); g.ui.render(); });
   // the rest of the checks use a known crew
   await page.evaluate(() => { const S = window.__game.ctx.S(); for (const k of Object.keys(S.staff)) S.staff[k].hired = ['s_ning', 's_zhou', 's_arjun', 's_founder'].includes(k); S.hire = null; for (const a of ['pump_rust']) { if (!S.locks.includes(a)) S.locks.push(a); if (!S.antiques.includes(a)) S.antiques.push(a); } });
   ok('the button begins the game and it is remembered', (await page.locator('#modal .welcome').count()) === 0 && (await page.evaluate(() => window.__game.ctx.S().welcomed)) === true);

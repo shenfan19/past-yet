@@ -7,6 +7,7 @@ import { createListbox } from './listbox.js';
 import { createOffice } from './office.js';
 import { createSettingsPage } from './settings_ui.js';
 import { createShare } from './share.js';
+import { createGuide } from './guide.js';
 import { createHeaderLines, echoSources } from './quotes.js';
 import { chosenLocale, localeTag } from './language.js';
 
@@ -262,6 +263,8 @@ export function createUI(D, ctx, DEV = false) {
   const worldMap = createWorldMap(X);
   const settingsPage = createSettingsPage(X);
   const share = createShare(X);
+  const guide = createGuide(X);
+  ctx.settings.onChange((k) => { if (k === 'guide' || k === null) guide.update(); });
   // the pop-up layer, made before anything is drawn
   const modalEl = document.createElement('div');
   modalEl.id = 'modal';
@@ -1389,6 +1392,7 @@ export function createUI(D, ctx, DEV = false) {
     if (st.modal && st.modal.kind === 'share') share.draw(share.dispatch(st.modal.id));
     fillHireCountdown();
     fillPulseRank();
+    guide.update();
   }
   // The countdown to the next candidates changes every tick, so it is written into its line after the panel is drawn and not into the panel,
   // which keeps the panel the same from one tick to the next and the pop-up is not drawn again for it.
@@ -1442,6 +1446,7 @@ export function createUI(D, ctx, DEV = false) {
     window.scrollTo(0, first ? st.scrollY : y);
     renderTabs();
     renderModal(fromTick);
+    guide.update();
     if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch (e) { /* number inputs have no selection */ } } }
   }
 
@@ -1572,6 +1577,7 @@ export function createUI(D, ctx, DEV = false) {
     else if (act === 'musictoggle') ctx.audio.toggle();
     else if (act === 'sfxtry') ctx.audio.sfx(id);
     else if (act === 'saveexport') settingsPage.exportSave();
+    else if (act === 'guidereset') { ctx.settings.set('guide', true); guide.reset(); render(); }
     else if (act === 'settingsreset') { ctx.settings.reset(); ctx.audio.setEnabled(ctx.settings.get('music_autostart')); render(); }
     else if (act === 'vs') { st.vs = !st.vs; render(); }
     else if (act === 'tlf') { st.tlf = b.dataset.k; render(); }
@@ -1703,6 +1709,7 @@ export function createUI(D, ctx, DEV = false) {
     }
     fillHireCountdown();
     renderResources();
+    guide.update();
   }
   createHeaderLines(D, document.getElementById('quote')).start();
   const musicEl = document.getElementById('music');

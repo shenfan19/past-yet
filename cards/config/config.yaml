@@ -1,7 +1,7 @@
 meta:
   app: The Past Is Yet to Come
   chinese_title: 白露未晞
-  version: 0.18.0
+  version: 0.19.0
   released: '2026-11-20'
   card_authors: [AI, Fan Shen]
   links:
@@ -304,6 +304,25 @@ tools:
     - 6
     - 7
     - 8
+# The game guide: a tip at each moment that matters, with the control it is about outlined. The first step whose moment has come and whose control can be seen is shown,
+# one at a time, in this order. when names the moment, read in js/guide.js; target lists where to point, the first that is on the page wins, and behind an open pop-up only
+# controls inside it count. A step is put away for good once dismissed or once its first control is used, the later ones only lead to it; repeat brings it back the next time its moment comes.
+guide:
+  params: {items_after_trips: 2, hire_after_trips: 3, hire_funds_mult: 3, secretary_staff: 4, auto_after_trips: 6}
+  # the tip sits this many pixels from the control it points at, below it when it fits and above it otherwise; with the control off the screen it waits at the bottom left
+  gap_px: 10
+  steps:
+    - {id: low_funds, when: low_funds, repeat: true, target: ['#res-funds']}
+    - {id: claim, when: report_ready, target: ['[data-act=claim]']}
+    - {id: pick_place, when: first_place, target: ['svg.map']}
+    - {id: dispatch, when: first_dispatch, target: ['#modal .dispatchdesk']}
+    - {id: speed, when: first_away, target: ['[data-clk=speed]']}
+    - {id: anchor, when: antique_found, target: ['#modal [data-act=antlock][data-free]', '#panel-antiques']}
+    - {id: home, when: home_ready, target: ['#home-complete']}
+    - {id: items, when: items_useful, target: ['#modal #lb-shop_modern', '#panel-items']}
+    - {id: hire, when: can_hire, target: ['#modal #lb-hire [data-act=hire]', '#panel-roster']}
+    - {id: secretary, when: no_secretary, target: ['#modal [data-act=appoint]', '#panel-roster']}
+    - {id: auto, when: auto_mode, target: ['[data-clk=auto]']}
 settings:
   storage_key: teleporter_settings
   defaults:
@@ -313,6 +332,7 @@ settings:
     music_autostart: true
     pause_on_report: false
     map_daynight: true
+    guide: true
   options:
     theme: [auto, light, dark]
 share:

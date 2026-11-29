@@ -512,6 +512,76 @@ ui:
     cost: 费用
     weight: 重量
     max: 上限
+  guide:
+    title: 提示
+    ok: 知道了
+    'off': 不再提示
+    tips:
+      pick_place: 先在地图上点一个圆点，挑一段历史。
+      dispatch: 选一位员工，带上道具，点“派遣”。故事卡上写着这一趟的压力，和每个同步点要什么。
+      speed: 员工上路了，时钟在走。嫌慢可以调快倍速。
+      claim: 有人回来了，点“领取报告”看这一趟的结果。
+      anchor: 带回了一件新古董。在“古董”里锚定它，就能开放它指向的地方。
+      items: 对路的道具能把压力降一级。资金在“物品”里买现代道具，时空能量买未来装备。
+      hire: 资金宽裕了，可以在“员工”里雇新人，同时多派几趟。工资会跟着涨。
+      secretary: 任命一位秘书，按特质给全员加成。秘书留在事务所，不出差。
+      low_funds: 资金不够付 {n} 天工资，时钟被限速。可以把古董移交研究所、辞掉人，或派一趟能赚钱的。
+      auto: 嫌一趟趟派麻烦，可以勾“自动派遣”，让事务所自己安排。
+      home: 时空能量够了，点这个按钮就能回家。
+  settings:
+    game:
+      guide: 游戏指引
+      guide_note: 在关键时刻给出提示，并高亮相关按钮。
+      guide_reset: 重新显示全部提示
+      h: 游戏
+      pause_on_report: 有人回归时暂停
+      pause_on_report_note: 默认关闭：有人回来时右下角提示几秒就消失，报告在首页等着。打开任何弹窗时时钟都会暂停。
+    appearance:
+      h: 外观
+      theme: 明暗
+      theme_opts:
+        auto: 跟随系统
+        light: 明亮
+        dark: 暗色
+      daynight: 地图上的日夜明暗
+      daynight_note: 一片柔和的阴影随太阳扫过地图，一个游戏日转一圈。超过 4 倍速时它不再跟着时钟走。
+      language: 语言
+    sound:
+      h: 声音
+      music: 音乐
+      music_volume: 音乐音量
+      sfx_volume: 音效音量
+      autostart: 暂停后，刷新也会保持暂停。
+      try: 试听音效
+      sfx:
+        send: 派出
+        ready: 报告就绪
+        back: 归来
+        coin: 金币
+      credit: 音乐是 {source} 提供的 MIDI 文件，{license}。
+    data:
+      h: 数据
+      note: 你的存档和设置只存在这个浏览器里。
+      export: 保存到文件
+      import: 从文件读取
+      import_ok: 存档已读取。
+      import_memory: 存档已打开，但浏览器无法将它保存到本机。关闭游戏前请导出一份。
+      import_bad: 这个文件不是本游戏的存档。
+      import_unkept: 其中 {n} 趟派遣属于这个模式里没有的员工或地点，先存放在存档里，不列进派遣记录；V 和 King 的派遣在 index.html?devtools 里看。
+      reset: 清空存档
+      reset_confirm: 清空存档重新开始吗？不能撤销。
+      defaults: 恢复默认设置
+    advanced:
+      h: 高级
+      backend_h: 后端接口
+      engine: 引擎
+      engine_value: 本地规则与模型，在本页内运行
+      determinism: 确定性
+      determinism_value: D0，同样的输入和种子永远得到同样的结果
+      provider: 后端
+      provider_local: 本地
+      provider_remote: 远程服务，暂不可用
+      provider_note: 计划提供接口相同的远程后端，设计在 Life Matters 的游戏笔记里。
   home:
     lead:
       - 你是穿越事务所的所长：挑一段历史，派员工回去。
@@ -864,57 +934,6 @@ ui:
     prev: 上一首
     loading: 载入中
     error: 这首曲子没有载入成功
-  settings:
-    appearance:
-      h: 外观
-      theme: 明暗
-      theme_opts:
-        auto: 跟随系统
-        light: 明亮
-        dark: 暗色
-      daynight: 地图上的日夜明暗
-      daynight_note: 一片柔和的阴影随太阳扫过地图，一个游戏日转一圈。超过 4 倍速时它不再跟着时钟走。
-      language: 语言
-    sound:
-      h: 声音
-      music: 音乐
-      music_volume: 音乐音量
-      sfx_volume: 音效音量
-      autostart: 暂停后，刷新也会保持暂停。
-      try: 试听音效
-      sfx:
-        send: 派出
-        ready: 报告就绪
-        back: 归来
-        coin: 金币
-      credit: 音乐是 {source} 提供的 MIDI 文件，{license}。
-    game:
-      h: 游戏
-      pause_on_report: 有人回归时暂停
-      pause_on_report_note: 默认关闭：有人回来时右下角提示几秒就消失，报告在首页等着。打开任何弹窗时时钟都会暂停。
-    data:
-      h: 数据
-      note: 你的存档和设置只存在这个浏览器里。
-      export: 保存到文件
-      import: 从文件读取
-      import_ok: 存档已读取。
-      import_memory: 存档已打开，但浏览器无法将它保存到本机。关闭游戏前请导出一份。
-      import_bad: 这个文件不是本游戏的存档。
-      import_unkept: 其中 {n} 趟派遣属于这个模式里没有的员工或地点，先存放在存档里，不列进派遣记录；V 和 King 的派遣在 index.html?devtools 里看。
-      reset: 清空存档
-      reset_confirm: 清空存档重新开始吗？不能撤销。
-      defaults: 恢复默认设置
-    advanced:
-      h: 高级
-      backend_h: 后端接口
-      engine: 引擎
-      engine_value: 本地规则与模型，在本页内运行
-      determinism: 确定性
-      determinism_value: D0，同样的输入和种子永远得到同样的结果
-      provider: 后端
-      provider_local: 本地
-      provider_remote: 远程服务，暂不可用
-      provider_note: 计划提供接口相同的远程后端，设计在 Life Matters 的游戏笔记里。
   share:
     home:
       button: 通关回家

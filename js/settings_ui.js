@@ -21,7 +21,8 @@ export function createSettingsPage(X) {
         + row(P.sound.try, sfxButtons)
         + `<div class="muted small">${esc(P.sound.credit.replace('{source}', cr.source).replace('{license}', cr.license))}</div>`,
       game: row(P.game.pause_on_report, check('pause_on_report'), P.game.pause_on_report_note)
-        + row(U.clock.idle, `<input type="checkbox" data-idle-pause ${ctx.S().clock.pauseWhenIdle ? 'checked' : ''}>`, U.clock.idle_tip),
+        + row(U.clock.idle, `<input type="checkbox" data-idle-pause ${ctx.S().clock.pauseWhenIdle ? 'checked' : ''}>`, U.clock.idle_tip)
+        + row(P.game.guide, `${check('guide')} <button data-act="guidereset">${esc(P.game.guide_reset)}</button>`, P.game.guide_note),
       data: `<div class="muted small">${esc(P.data.note)}</div>`
         + row(P.data.export, `<button data-act="saveexport">${esc(P.data.export)}</button>`)
         + row(P.data.import, `<input type="file" accept="application/json,application/gzip,.json,.gz" data-act="saveimport" aria-label="${esc(P.data.import)}">`)

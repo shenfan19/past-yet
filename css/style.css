@@ -564,6 +564,13 @@ tr.archived td, li.archived, .archived { opacity: .55; }
 #clock .ring { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; }
 #clock .ring .rb { fill: none; stroke: var(--line, #cdbf9f); stroke-width: 2; }
 #clock .ring .rf { fill: none; stroke: var(--stamp); stroke-width: 2; stroke-linecap: round; }
+/* the game guide: one tip at a time at the bottom left, and the control it is about outlined with a slow pulse */
+#guide { position: fixed; left: 14px; bottom: 14px; z-index: 65; max-width: min(340px, calc(100vw - 28px)); background: var(--card); border: 2px solid var(--stamp); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px #0003; font-size: 14px; }
+#guide .guide-title { font-weight: 700; color: var(--stamp); margin-bottom: 2px; }
+#guide p { margin: 0 0 8px; line-height: 1.5; }
+.guide-hl { outline: 3px solid var(--stamp); outline-offset: 3px; border-radius: 6px; animation: guide-pulse 1.6s ease-in-out infinite; }
+@keyframes guide-pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .guide-hl { animation: none; } }
 #toasts { position: fixed; right: 14px; bottom: 14px; z-index: 40; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; pointer-events: none; }
 .toast { position: relative; overflow: hidden; pointer-events: auto; background: var(--card, #f8f2e3); border: 1px solid var(--line, #cdbf9f); border-radius: 6px; padding: 7px 10px 9px; box-shadow: 0 2px 8px rgba(0,0,0,.18); font-size: 13px; }
 .toast i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--stamp); transform-origin: left; animation-name: toastbar; animation-timing-function: linear; animation-fill-mode: forwards; }

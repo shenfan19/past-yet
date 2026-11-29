@@ -108,7 +108,7 @@ export function createShop(X) {
         { k: 'count', label: S_.copies, w: '7%', cls: 'num', val: (r) => r.n, cell: (r) => r.n },
         { k: 'sell', label: S_.research_grant, w: '12%', cls: 'num', val: (r) => r.grant.total, cell: (r) => `<span class="nowrap">${r.grant.total}${uplift}</span>` },
         { k: 'act', label: '', w: '26%', cls: 'num', cell: (r) => (r.own
-          ? `<span class="nowrap"><button data-act="antlock" data-id="${r.id}" ${r.lock && !releasable(r.id) ? 'disabled' : ''}${r.lock && !releasable(r.id) ? ' data-tip="' + esc(S_.keep_one) + '"' : ''}>${r.lock ? S_.unlock : S_.lock}</button> <button data-act="antsell" data-id="${r.id}" ${sellable(r.id) ? '' : 'disabled'}>${S_.sell_antique}</button></span>`
+          ? `<span class="nowrap"><button data-act="antlock" data-id="${r.id}" ${r.lock ? '' : 'data-free '}${r.lock && !releasable(r.id) ? 'disabled' : ''}${r.lock && !releasable(r.id) ? ' data-tip="' + esc(S_.keep_one) + '"' : ''}>${r.lock ? S_.unlock : S_.lock}</button> <button data-act="antsell" data-id="${r.id}" ${sellable(r.id) ? '' : 'disabled'}>${S_.sell_antique}</button></span>`
           : '') },
       ],
     });

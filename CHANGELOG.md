@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0, 2026-11-29
+
+- Game guide. At the moments that matter a short tip appears beside the control it is about, and the control is outlined: the first pick on the map, the first dispatch, the first trip on the road, a report waiting, a new antique to anchor, items worth buying, funds enough to hire, a roster that could use a secretary, enough trips for automatic dispatch, enough energy to go home, and short funds, which comes back each time funds run short. A tip that leads into a panel keeps pointing inside it. Got it, or using the control, puts a tip away for good; No more tips turns the guide off, and Settings has the switch and a button to show every tip again. All tips are in the eight languages.
+
 ## 0.18.0, 2026-11-29
 
 - The introduction at the top of the page is now three short lines.
