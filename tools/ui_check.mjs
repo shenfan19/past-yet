@@ -309,6 +309,11 @@ try {
   await go('shop');
   await sub('ants');
   await page.waitForSelector('[data-act=antlock]');
+  // half a screen wide, an antique is still one line and the bulk transfer button stays beside the note
+  await page.setViewportSize({ width: 700, height: 900 });
+  const antRows = await page.evaluate(() => [...document.querySelectorAll('#lb-ants tbody tr')].map((tr) => Math.round(tr.getBoundingClientRect().height)));
+  ok('at half a screen an antique row is one line' + (antRows.every((h) => h < 44) ? '' : ': heights ' + antRows.join(',')), antRows.length > 0 && antRows.every((h) => h < 44) && await page.evaluate(() => { const a = document.querySelector('.panel-actions > span').getBoundingClientRect(), b = document.querySelector('.panel-actions [data-act=sellspares]').getBoundingClientRect(); return b.left >= a.right - 1 && b.top < a.bottom; }));
+  await page.setViewportSize({ width: 1100, height: 900 });
   ok('the antiques panel holds the bulk transfer button without a grant filter', (await page.locator('#modal .panel-actions [data-act=sellspares]').count()) === 1 && (await page.locator('#grant-tier').count()) === 0);
   ok('grants follow the historical year and remain fixed across office days', await page.evaluate(() => {
     const { ctx, ui } = window.__game;
@@ -683,6 +688,11 @@ try {
   ok('dragging the axis slides the window', (await page.evaluate(() => window.__game.ui.state.map.from)) !== fromBefore);
   await tool('settings');
   ok('settings page has five sections', (await page.locator('.settings h3').count()) === 5);
+  ok('the idle pause is in the settings and not in the top bar', (await page.locator('#clock [data-clk=idle]').count()) === 0 && (await page.locator('.settings [data-idle-pause]').count()) === 1);
+  await page.locator('.settings [data-idle-pause]').check();
+  ok('the idle pause setting is kept with the clock in the save', await page.evaluate(() => window.__game.ctx.S().clock.pauseWhenIdle === true));
+  await page.locator('.settings [data-idle-pause]').uncheck();
+  ok('the home button is a plain button', !(await page.locator('#home-complete').getAttribute('class') || '').includes('primary'));
   await page.selectOption('[data-set=theme]', 'dark');
   ok('dark theme is applied', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'dark');
   await page.selectOption('[data-set=theme]', 'auto');

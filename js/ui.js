@@ -347,12 +347,10 @@ export function createUI(D, ctx, DEV = false) {
   clockParts.ctl.innerHTML = `<button type="button" class="clock-play" data-clk="play" aria-keyshortcuts="Space"><span aria-hidden="true"></span></button><select class="spd" data-clk="speed" aria-label="${esc(U.clock.speed)}"${tip(U.clock.speed)}>${speeds}</select>`;
   clockParts.options.innerHTML = `
     <label${tip(U.clock.auto_tip)}><input type="checkbox" data-clk="auto"> ${esc(U.clock.auto)}</label>
-    <label${tip(U.clock.idle_tip)}><input type="checkbox" data-clk="idle"> ${esc(U.clock.idle)}</label>
   `;
   const playControl = clockParts.ctl.querySelector('[data-clk=play]');
   const speedControl = clockParts.ctl.querySelector('[data-clk=speed]');
   const autoControl = clockParts.options.querySelector('[data-clk=auto]');
-  const idleControl = clockParts.options.querySelector('[data-clk=idle]');
   clockParts.chip.setAttribute('role', 'status');
   function renderClock() {
     const c = ctx.S().clock;
@@ -372,7 +370,6 @@ export function createUI(D, ctx, DEV = false) {
     const speedIndex = String(clockSpeeds.indexOf(office.selectedSpeed()));
     if (speedControl.value !== speedIndex) speedControl.value = speedIndex;
     if (autoControl.checked !== c.auto) autoControl.checked = c.auto;
-    if (idleControl.checked !== !!c.pauseWhenIdle) idleControl.checked = !!c.pauseWhenIdle;
     const first = ctx.S().seq === 0 && c.speed === 0;
     setHtml(clockParts.chip, c.pauseReason === 'idle' ? `<span class="chip"${tip(U.clock.idle_tip)}>${esc(U.clock.idle_paused)}</span>`
       : c.speed === 0 && al.home ? `<span class="chip warn pulse">${U.clock.paused_report}</span>`
@@ -389,7 +386,6 @@ export function createUI(D, ctx, DEV = false) {
     const c = ctx.S().clock;
     if (b.dataset.clk === 'speed') office.setSpeed(Number(b.value));
     else if (b.dataset.clk === 'auto') { c.auto = b.checked; ctx.save(); }
-    else if (b.dataset.clk === 'idle') office.setIdlePause(b.checked);
     renderClock();
     renderTabs();
   });
@@ -1624,6 +1620,8 @@ export function createUI(D, ctx, DEV = false) {
     const t = ev.target;
     if (t.dataset.training) { office.setTraining(t.dataset.training, t.value); render(); return; }
     if (t.id === 'lang') { changeLang(t.value); return; }
+    // the idle pause lives in the settings and is kept in the save with the clock, so it is handled here and not by the settings store
+    if (t.dataset.idlePause !== undefined) { office.setIdlePause(t.checked); renderClock(); return; }
     if (t.id === 'founder-gender') { office.founderGender(t.value); render(); return; }
     if (t.id === 'log-archived') { st.showArchived = t.checked; if (st.pager.log) st.pager.log.page = 0; render(); return; }
     if (t.dataset.tripOrder) {

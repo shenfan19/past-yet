@@ -454,7 +454,10 @@ body.modal-open { overflow: hidden; }
 .mbox { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
 .mbox.wide .desk .lbox { height: 300px; }
 .panelbox > h2 { margin: 0 0 8px; }
-.panelbox .panel-actions { justify-content: space-between; margin-bottom: 8px; }
+.panelbox .panel-actions { justify-content: space-between; align-items: flex-start; flex-wrap: nowrap; margin-bottom: 8px; }
+.panelbox .panel-actions > span { flex: 1 1 auto; min-width: 0; }
+.panelbox .panel-actions > button { flex: none; }
+#lb-ants th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mclose { position: absolute; top: 8px; right: 8px; z-index: 2; }
 .mwrap:has(.sharebox) { width: min(560px, 100%); }
 

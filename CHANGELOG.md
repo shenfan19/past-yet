@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.0, 2026-11-29
+
+- The introduction at the top of the page now walks through the game in a few clauses, in all eight languages.
+- Pause when idle moved from the top bar to the game section of Settings. It is still off by default.
+- The home button in the top bar is a plain button.
+- At half a screen wide each antique in the Antiques panel stays on one line, and the bulk transfer button stays beside the note.
+
 ## 0.15.0, 2026-11-29
 
 - The second row of the top bar now starts with the date and the clock controls, followed by the funds and time energy. The Employees, Items and Antiques buttons sit at its right end, under the Wiki, Settings and About icons.

@@ -102,13 +102,13 @@ export function createShop(X) {
     return listbox.html({
       id: 'ants', tools: listbox.tools('ants', tagOpts(offers.flatMap((r) => r.an.tags))), rows, empty: offers.length ? U.lbox.empty : S_.antiques_empty,
       cols: [
-        { k: 'name', label: S_.col_name, w: '21%', val: (r) => r.name, cell: (r) => nameCell('antiques', r.id, r.name, T.antiques[r.id].desc + '\n' + r.an.tags.map((t) => T.tags[t]).join(SEP), (DEV && !r.an.playable ? ' ' + hiddenChip() : '') + (r.lock ? ` <span class="chip">${S_.locked}</span>` : '')) },
-        { k: 'desc', label: S_.col_desc, w: '18%', cell: (r) => descCell(T.antiques[r.id].desc) },
-        { k: 'dest', label: U.dispatch.points_to, w: '14%', cell: (r) => esc(r.own || DEV ? (r.an.era ? T.eras[r.an.era].short : r.an.event ? T.catalog[r.an.event].place : U.dispatch.not_ready) : U.dispatch.unknown_dest) },
-        { k: 'count', label: S_.copies, w: '6%', cls: 'num', val: (r) => r.n, cell: (r) => r.n },
-        { k: 'sell', label: S_.research_grant, w: '100px', cls: 'num', val: (r) => r.grant.total, cell: (r) => `<span class="nowrap">${r.grant.total}${uplift}</span>` },
-        { k: 'act', label: '', w: '21%', cls: 'num', cell: (r) => (r.own
-          ? `<button data-act="antlock" data-id="${r.id}" ${r.lock && !releasable(r.id) ? 'disabled' : ''}${r.lock && !releasable(r.id) ? ' data-tip="' + esc(S_.keep_one) + '"' : ''}>${r.lock ? S_.unlock : S_.lock}</button> <button data-act="antsell" data-id="${r.id}" ${sellable(r.id) ? '' : 'disabled'}>${S_.sell_antique}</button>`
+        { k: 'name', label: S_.col_name, w: '22%', val: (r) => r.name, cell: (r) => nameCell('antiques', r.id, r.name, T.antiques[r.id].desc + '\n' + r.an.tags.map((t) => T.tags[t]).join(SEP), (DEV && !r.an.playable ? ' ' + hiddenChip() : '') + (r.lock ? ` <span class="chip">${S_.locked}</span>` : '')) },
+        { k: 'desc', label: S_.col_desc, w: '16%', cell: (r) => descCell(T.antiques[r.id].desc) },
+        { k: 'dest', label: U.dispatch.points_to, w: '15%', cell: (r) => `<div class="oneline">${esc(r.own || DEV ? (r.an.era ? T.eras[r.an.era].short : r.an.event ? T.catalog[r.an.event].place : U.dispatch.not_ready) : U.dispatch.unknown_dest)}</div>` },
+        { k: 'count', label: S_.copies, w: '7%', cls: 'num', val: (r) => r.n, cell: (r) => r.n },
+        { k: 'sell', label: S_.research_grant, w: '12%', cls: 'num', val: (r) => r.grant.total, cell: (r) => `<span class="nowrap">${r.grant.total}${uplift}</span>` },
+        { k: 'act', label: '', w: '26%', cls: 'num', cell: (r) => (r.own
+          ? `<span class="nowrap"><button data-act="antlock" data-id="${r.id}" ${r.lock && !releasable(r.id) ? 'disabled' : ''}${r.lock && !releasable(r.id) ? ' data-tip="' + esc(S_.keep_one) + '"' : ''}>${r.lock ? S_.unlock : S_.lock}</button> <button data-act="antsell" data-id="${r.id}" ${sellable(r.id) ? '' : 'disabled'}>${S_.sell_antique}</button></span>`
           : '') },
       ],
     });
