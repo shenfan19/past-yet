@@ -24,7 +24,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 page.setDefaultTimeout(290000);
 page.on('pageerror', (e) => console.log('pageerror', e.message));
 await page.goto(`http://127.0.0.1:${port}/index.html?lang=en`);
-await page.waitForSelector('#tabs button');
+await page.waitForSelector('#panels button');
 const res = await page.evaluate(async ({ runs, days, policy, over }) => {
   const g = window.__game, o = g.ui.office, D = g.D;
   // overrides of the config, by name

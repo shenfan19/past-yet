@@ -31,23 +31,21 @@ try {
   const ok = (label, cond) => console.log(label + ':', cond ? 'ok' : 'MISMATCH');
   const play = page.locator('[data-clk=play]');
   const setClockPlaying = async (running) => {
-    if ((await play.getAttribute('class')).split(' ').includes('running') !== running) await play.click();
+    // dispatched, since a panel open over the page lies over the clock as every pop-up does
+    if ((await play.getAttribute('class')).split(' ').includes('running') !== running) await play.dispatchEvent('click');
   };
-  // the agency page shows one tab at a time
-  // a tab click first closes a pop-up that is open, as a person would
+  // the game is one page; go('home') closes every pop-up, go(panel) opens one of the agency panels in the header, roster, items or antiques,
+  // and the old name shop stands for the roster
   // pop-ups stack, so Escape is pressed until none is left
   const closeAll = async () => { for (let i = 0; i < 5 && (await page.locator('#modal .modalbg').count()); i++) await page.keyboard.press('Escape'); };
   const go = async (tab) => {
     await closeAll();
     // the lists show five rows by default, the test asks for the longest page so every item is on the first one
-    await page.evaluate(() => { const pg = window.__game.ui.state.pager; for (const id of ['shop_modern', 'shop_future', 'inv', 'ants', 'home_staff', 'hire', 'pending', 'log']) pg[id] = { size: 50, page: 0 }; });
-    await page.click(`#tabs [data-tab=${tab}]`);
+    await page.evaluate(() => { const pg = window.__game.ui.state.pager; for (const id of ['shop_modern', 'shop_future', 'inv', 'ants', 'home_staff', 'hire', 'pending', 'log']) pg[id] = { size: 50, page: 0 }; window.__game.ui.render(); });
+    if (tab !== 'home') await page.click(`#panels #panel-${tab === 'shop' ? 'roster' : tab}`);
   };
   const tool = async (id) => { if (await page.locator('#modal .modalbg').count()) await page.keyboard.press('Escape'); await page.click(`#tools [data-act=modalopen][data-id=${id}]`); };
-  const sub = async (id) => {
-    await go('shop');
-    if (['modern', 'future', 'hire'].includes(id)) await page.click(`#open-${id}`);
-  };
+  const sub = async (id) => { await go({ modern: 'items', future: 'items', inv: 'items', ants: 'antiques', hire: 'roster', staff: 'roster' }[id]); };
   // a pin opens the event list even if the city has only one story
   const pick = async (pin, ev) => { await page.click(`.map [data-id=${pin}] .hit`, { force: true }); const row = page.locator(`#modal .evrow[data-id=${ev}]`); if (await row.count()) await row.click(); };
   const openFilter = () => page.evaluate(() => { window.__game.ui.state.map.filterOpen = true; window.__game.ui.render(); });
@@ -114,15 +112,15 @@ try {
   await page.evaluate(() => { const S = window.__game.ctx.S(); for (const k of Object.keys(S.staff)) S.staff[k].hired = ['s_ning', 's_zhou', 's_arjun', 's_founder'].includes(k); S.hire = null; for (const a of ['pump_rust']) { if (!S.locks.includes(a)) S.locks.push(a); if (!S.antiques.includes(a)) S.antiques.push(a); } });
   ok('the button begins the game and it is remembered', (await page.locator('#modal .welcome').count()) === 0 && (await page.evaluate(() => window.__game.ctx.S().welcomed)) === true);
   ok('the clock stands still before the first trip, with a hint', (await page.evaluate(() => window.__game.ctx.S().clock.speed)) === 0 && (await page.locator('#clock .chipwrap .chip').count()) === 1 && (await page.locator('#clock svg.ring').count()) === 1);
-  const headerLayout = () => page.evaluate(() => ['#top', '#navrow', '#tabs', '.clock-playback', '#res', '#home-complete'].map((selector) => {
+  const headerLayout = () => page.evaluate(() => ['#top', '#navrow', '#panels', '.clock-playback', '#res', '#home-complete'].map((selector) => {
     const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
     return [x, y, width, height].join(',');
   }).join('|'));
   const homeHeader = await headerLayout();
   await go('shop');
-  ok('the agency and time travel share the same header layout', await headerLayout() === homeHeader);
+  ok('an open panel leaves the header layout as it was', await headerLayout() === homeHeader);
   const returnHome = page.locator('#home-complete');
-  ok('the agency shows the home button disabled below the energy goal', await returnHome.isVisible() && await returnHome.isDisabled());
+  ok('the home button stays disabled below the energy goal with a panel open', await returnHome.isVisible() && await returnHome.isDisabled());
   const startEnergy = await page.evaluate(() => {
     const { D, ctx, ui } = window.__game;
     const energy = ctx.S().energy;
@@ -130,8 +128,9 @@ try {
     ui.render();
     return energy;
   });
+  await go('home');
   await returnHome.click();
-  ok('the agency home button opens the completion dialog', await page.locator('#modal .sharebox').isVisible());
+  ok('the home button opens the completion dialog', await page.locator('#modal .sharebox').isVisible());
   await page.keyboard.press('Escape');
   await page.evaluate(async (energy) => { const { ctx, ui } = window.__game; ctx.S().energy = energy; ui.render(); await ctx.save(); }, startEnergy);
   await go('home');
@@ -254,7 +253,7 @@ try {
   await page.waitForSelector('.pend-away');
   await page.evaluate(() => { const S = window.__game.ctx.S(); for (const d of S.dispatches.filter((x) => !x.claimed)) d.readyDay = S.clock.day; window.__game.ui.render(); });
   await page.waitForSelector('[data-act=claim]');
-  ok('ready report puts a badge on the home tab', (await page.locator('#tabs [data-tab=home] .badge').count()) === 1);
+  ok('a ready report shows a pulsing claim on the home page', (await page.locator('#home-staff-panel .chip.pulse').count()) === 1);
   await page.click('[data-act=claim]');
   // the full record is open by default
   await page.waitForSelector('.tl');
@@ -304,7 +303,7 @@ try {
   await go('shop');
   await sub('ants');
   await page.waitForSelector('[data-act=antlock]');
-  ok('the antique heading holds the bulk transfer button without a grant filter', (await page.locator('#shop-ants [data-act=sellspares]').count()) === 1 && (await page.locator('#grant-tier').count()) === 0);
+  ok('the antiques panel holds the bulk transfer button without a grant filter', (await page.locator('#modal .panel-actions [data-act=sellspares]').count()) === 1 && (await page.locator('#grant-tier').count()) === 0);
   ok('grants follow the historical year and remain fixed across office days', await page.evaluate(() => {
     const { ctx, ui } = window.__game;
     const clock = ctx.S().clock;
@@ -352,11 +351,12 @@ try {
   await sub('inv');
   await page.click('[data-act=shopsell][data-id=ors_pack]');
   ok('selling a modern good returns the funds it cost, with no loss', await page.evaluate((b) => window.__game.ctx.S().funds === b.f, pre));
-  await go('shop');
-  ok('the agency page lists the employees, the goods and the antiques one under the other, with no tabs and no scroll bars', (await page.locator('#lb-home_staff').count()) === 1 && (await page.locator('#lb-inv').count()) === 1 && (await page.locator('#lb-ants').count()) === 1 && (await page.locator('.subtabs').count()) === 0 && (await page.locator('#view .lscroll').count()) === 0);
-  ok('the agency holds all three procurement entry points', (await page.locator('#tabs button').count()) === 2 && (await page.locator('#shop-inv [data-act=procurement]').count()) === 2 && (await page.locator('#shop-staff #open-hire').count()) === 1 && (await page.locator('#modal [role=dialog]').count()) === 0);
-  await sub('modern');
-  ok('the shop opens in a dialog over the agency', await page.locator('#tabs [data-tab=shop].on').isVisible() && await page.locator('#modal [role=dialog] #lb-shop_modern').isVisible() && (await page.locator('#lb-shop_future, #lb-hire').count()) === 0);
+  await go('home');
+  ok('the game is one page with three agency panels in the header and no tabs', (await page.locator('#panels button').count()) === 3 && (await page.locator('[data-tab]').count()) === 0 && (await page.locator('#view #lb-inv, #view #lb-home_staff, #view #lb-ants').count()) === 0);
+  await go('roster');
+  ok('the employees panel holds the roster and the candidates to hire, with no scroll bars', await page.locator('#modal [role=dialog] #lb-home_staff').isVisible() && (await page.locator('#modal #lb-hire').count()) === 1 && (await page.locator('#modal .lscroll').count()) === 0 && await page.locator('#panel-roster.on').isVisible());
+  await go('items');
+  ok('the items panel holds the stock, the shop and the future shop one under the other', (await page.locator('#modal #lb-inv').count()) === 1 && (await page.locator('#modal #lb-shop_modern').count()) === 1 && (await page.locator('#modal #lb-shop_future').count()) === 1 && (await page.locator('#modal .subtabs, #modal [data-act=procurement]').count()) === 0);
   // a list shows five rows until the player asks for more
   await page.evaluate(() => { delete window.__game.ui.state.pager.shop_modern; window.__game.ui.render(); });
   const fiveRows = await page.locator('#lb-shop_modern .ltable tbody tr').count();
@@ -448,11 +448,11 @@ try {
   await sub('modern');
   await page.click('[data-act=lfilter][data-id=shop_modern]');
   await page.fill('#fq-shop_modern', M.name);
-  ok('the shop filter narrows the list inside the dialog', (await page.locator('#lb-shop_modern [data-act=cartinc]').count()) === 1);
+  ok('the shop filter narrows the list inside the panel', (await page.locator('#lb-shop_modern [data-act=cartinc]').count()) === 1);
   await page.fill('#fq-shop_modern', '');
   await page.screenshot({ path: path.join(outDir, '5_shop.png'), fullPage: true });
   await page.keyboard.press('Escape');
-  ok('closing the shop restores focus to its agency button', await page.evaluate(() => document.activeElement.id === 'open-modern'));
+  ok('closing a panel gives the focus back to its header button', await page.evaluate(() => document.activeElement.id === 'panel-items'));
   // second place
   await go('home');
   await page.click('[data-act=mapz][data-id=reset]');
@@ -507,6 +507,7 @@ try {
   const favor0 = await page.evaluate(() => window.__game.ctx.S().staff.s_ning.favor);
   await page.click('[data-act=gift][data-id=s_ning]');
   ok('gift raises favor', (await page.evaluate(() => window.__game.ctx.S().staff.s_ning.favor)) > favor0);
+  await go('home');
   await page.selectOption('[data-clk=speed]', '3');
   ok('picking a speed while paused leaves the clock paused', (await page.evaluate(() => window.__game.ctx.S().clock.speed)) === 0);
   await setClockPlaying(true);
@@ -531,7 +532,7 @@ try {
     return slot.id;
   });
   await sub('staff');
-  await page.click(`a.wl[data-act=staffopen][data-id="${gid}"]`);
+  await page.click(`#modal a.wl[data-act=staffopen][data-id="${gid}"]`);
   await page.click(`#modal a.wl[data-act=wiki][data-id="staff:${gid}"]`);
   await page.waitForSelector('.wiki');
   ok('a hired employee has a wiki page', (await page.locator('#wiki-article h2').count()) === 1);
@@ -634,7 +635,7 @@ try {
   ok('the founder cannot be let go', await page.evaluate(() => window.__game.ctx.S().staff.s_founder.hired));
   await page.evaluate(() => { const S = window.__game.ctx.S(); S.staff.s_arjun.hired = true; });
   await page.evaluate(() => { const S = window.__game.ctx.S(); S.locks = S.locks.filter((x) => x !== 'clinic_bell'); if (!S.antiques.includes('clinic_bell')) S.antiques.push('clinic_bell'); S.antiques.push('relic_newton_cambridge', 'relic_newton_cambridge'); S.funds = 150; });
-  await page.locator('[data-clk=auto]').click();
+  await page.locator('[data-clk=auto]').dispatchEvent('click');
   await page.selectOption('[data-clk=speed]', '3');
   await setClockPlaying(true);
   const claimedBefore = await page.evaluate(() => window.__game.ctx.S().dispatches.filter((d) => d.claimed).length);
@@ -643,7 +644,7 @@ try {
   ok('auto mode anchors a found antique and sells spares when funds are short', await page.evaluate(() => { const S = window.__game.ctx.S(); return S.locks.includes('clinic_bell') && S.locks.includes('relic_newton_cambridge') && S.antiques.filter((x) => x === 'relic_newton_cambridge').length === 1; }));
   await go('shop');
   await page.click('[data-act=appoint][data-id=s_zhou]');
-  await page.locator('[data-clk=auto]').click();
+  await page.locator('[data-clk=auto]').dispatchEvent('click');
   await setClockPlaying(false);
   ok('hired after recruit', (await page.evaluate(() => Object.entries(window.__game.ctx.S().staff).filter(([k, x]) => x.hired && !window.__game.D.get('staff.staff.' + k)?.dev_only).length)) === 6);
   // the game so far was played with the drafts shown, and a page without them does not know their places, so the trips to them are taken out of the save first
@@ -691,17 +692,19 @@ try {
   ok('next piece loads', (await page.evaluate(() => window.__game.ctx.audio.state.error)) === null);
   await page.click('[data-music=toggle]');
   ok('music pauses', (await page.evaluate(() => window.__game.ctx.audio.state.playing)) === false);
+  await go('items');
+  await page.reload();
+  await page.waitForSelector('#modal #lb-inv');
+  ok('a refresh gives back the open panel', await page.evaluate(() => window.__game.ui.state.modal?.kind) === 'items');
   await tool('settings');
-  const beforeReload = await page.evaluate(() => window.__game.ui.state.tab);
   await page.reload();
   await page.waitForSelector('.settings');
-  ok('a refresh restores the page and the settings dialog', await page.evaluate(() => window.__game.ui.state.tab) === beforeReload);
+  ok('a refresh restores the settings dialog', await page.evaluate(() => window.__game.ui.state.modal?.kind) === 'settings');
   await page.click('[data-act=sfxtry][data-id=send]');
   ok('paused music stays paused after refresh and a click', await page.evaluate(() => !window.__game.ctx.audio.state.playing && !window.__game.ctx.settings.get('music_autostart') && window.__game.ctx.settings.get('music_volume') === 0.2));
   await page.screenshot({ path: path.join(outDir, '9_settings.png'), fullPage: true });
   await go('home');
-  const tabCount = await page.evaluate(() => Object.keys(window.__game.D.get('text.ui.tabs')).length);
-  ok('guest has a button for each page and three tools', tabCount >= 2 && (await page.locator('#tabs [data-tab]').count()) === tabCount && (await page.locator('#tools [data-act=modalopen]').count()) === 3);
+  ok('guest has the three panels and three tools', (await page.locator('#panels button').count()) === 3 && (await page.locator('#tools [data-act=modalopen]').count()) === 3);
   await tool('wiki');
   await page.waitForSelector('.wiki');
   {
@@ -735,9 +738,7 @@ try {
     ok('restoring a wiki skips the missing episode', await p2.locator('[data-act=wikiback]').isDisabled()
       && await p2.locator('[data-act=wikifwd]').isDisabled());
     await p2.click('#modal .mclose');
-    await p2.click('#tabs [data-tab=shop]');
-    ok('closing the restored wiki gives the page back', await p2.locator('#modal .modalbg').count() === 0
-      && await p2.locator('#tabs [data-tab=shop].on').isVisible());
+    ok('closing the restored wiki gives the page back', await p2.locator('#modal .modalbg').count() === 0);
     await p2.evaluate(() => {
       const { ctx, ui } = window.__game;
       const s = ctx.S();
@@ -745,7 +746,7 @@ try {
       s.hire = { ...s.hire, next: s.clock.day + 1, slots: [{ id: 's_ning' }] };
       ui.render();
     });
-    await p2.click('#open-hire');
+    await p2.click('#panel-roster');
     const trait = p2.locator('#modal [data-id="traits:patient"][data-tip]');
     await trait.hover();
     const tooltipAboveProcurement = await p2.locator('#tip').evaluate((tip) => {
@@ -831,7 +832,7 @@ try {
   await page.waitForSelector('.lead');
   // the page title is the name of the game and its version, set in main.js
   ok('English title', (await page.title()) === await page.evaluate(() => { const m = window.__game.D.get('config.meta'); return `${m.app} · v${m.version}`; }));
-  ok('English tab label', (await page.locator('#tabs [data-tab=shop]').textContent()).includes('Agency'));
+  ok('English panel label', (await page.locator('#panel-roster').textContent()).includes('Employees'));
   await go('home');
   await page.waitForSelector('svg.map');
   await openFilter();
@@ -865,7 +866,7 @@ try {
   await page.waitForSelector('.wiki');
   ok('switching language keeps the article', (await page.locator('#wiki-article h2').innerText()).includes('斯诺'));
   ok('switching language keeps the filter text and the open category', (await page.locator('#wiki-q').inputValue()) === 'Snow' && (await page.evaluate(() => window.__game.ui.state.wiki.openCats.people)) === true);
-  ok('switching to Chinese sticks', (await page.evaluate(() => localStorage.getItem('teleporter_lang'))) === 'zh' && (await page.locator('#tabs [data-tab=shop]').textContent()).includes('事务所'));
+  ok('switching to Chinese sticks', (await page.evaluate(() => localStorage.getItem('teleporter_lang'))) === 'zh' && (await page.locator('#panel-roster').textContent()).includes('员工'));
   await tool('settings');
   await Promise.all([page.waitForNavigation(), page.selectOption('#lang', 'auto')]);
   await page.waitForSelector('.settings');
@@ -874,25 +875,25 @@ try {
   const frPage = await frCtx.newPage();
   await frPage.goto(`http://127.0.0.1:${port}/index.html`);
   await frPage.waitForSelector('.lead');
-  ok('French regional browser tag uses French navigation', (await frPage.locator('#tabs [data-tab=shop]').textContent()).includes('Agence') && await frPage.locator('html').getAttribute('lang') === 'fr');
+  ok('French regional browser tag uses French navigation', (await frPage.locator('#panel-roster').textContent()).includes('Employés') && await frPage.locator('html').getAttribute('lang') === 'fr');
   await frPage.goto(`http://127.0.0.1:${port}/index.html?lang=zh-TW&drafts`);
   await frPage.waitForSelector('.lead');
-  ok('Traditional Chinese URL overrides the browser', (await frPage.locator('#tabs [data-tab=shop]').textContent()).includes('事務所') && await frPage.locator('html').getAttribute('lang') === 'zh-Hant');
+  ok('Traditional Chinese URL overrides the browser', (await frPage.locator('#panel-roster').textContent()).includes('員工') && await frPage.locator('html').getAttribute('lang') === 'zh-Hant');
   await frPage.goto(`http://127.0.0.1:${port}/index.html?lang=de`);
   await frPage.waitForSelector('.lead');
-  ok('unsupported URL code still follows the browser', (await frPage.locator('#tabs [data-tab=shop]').textContent()).includes('Agence'));
+  ok('unsupported URL code still follows the browser', (await frPage.locator('#panel-roster').textContent()).includes('Employés'));
   await frCtx.close();
   // a click that spans several ticks of the clock must still land
   await page.goto(`http://127.0.0.1:${port}/index.html?lang=en&drafts`);
   await page.waitForSelector('.lead');
   await page.selectOption('[data-clk=speed]', '3');
   await setClockPlaying(true);
-  const tabBox = await page.locator('#tabs [data-tab=shop]').boundingBox();
+  const tabBox = await page.locator('#panel-roster').boundingBox();
   await page.mouse.move(tabBox.x + tabBox.width / 2, tabBox.y + tabBox.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(1300);
   await page.mouse.up();
-  ok('a slow click on a tab is not lost to the clock', (await page.locator('#tabs button.on').getAttribute('data-tab')) === 'shop');
+  ok('a slow click on a panel button is not lost to the clock', (await page.evaluate(() => window.__game.ui.state.modal?.kind)) === 'roster');
   await setClockPlaying(false);
   // the log scrolls, is read from the kept summaries, and a place lists the trips that came home from it
   await go('home');
@@ -1047,8 +1048,8 @@ ok('the setting takes the night shade off the map', (await page.locator('svg.map
 // a save that names something no longer in the data is not loaded, the game starts again instead of showing an empty page
 await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('teleporter_save')); S.locks.push('relic_removed_event'); localStorage.setItem('teleporter_save', JSON.stringify(S)); });
 await page.goto(`http://127.0.0.1:${port}/index.html?lang=zh&drafts`);
-await page.waitForSelector('#tabs button');
-ok('a save that does not fit the data is dropped and the page still opens', (await page.locator('#tabs button[data-tab]').count()) === (await page.evaluate(() => Object.keys(window.__game.D.get('text.ui.tabs')).length)) && !(await page.evaluate(() => window.__game.ctx.S().locks.includes('relic_removed_event'))));
+await page.waitForSelector('#panels button');
+ok('a save that does not fit the data is dropped and the page still opens', (await page.locator('#panels button').count()) === 3 && !(await page.evaluate(() => window.__game.ctx.S().locks.includes('relic_removed_event'))));
 // implants: worn up to the load cap, add to the attributes, and come back to the stock when the wearer is let go
 const imp = await page.evaluate(() => {
   const g = window.__game, o = g.ui.office, S = g.ctx.S();

@@ -20,7 +20,7 @@ export function createUI(D, ctx, DEV = false) {
   const COLON = U.fmt.colon, SEP = U.fmt.sep;
   const O = D.get('config.office');
   const view = document.getElementById('view');
-  const tabsEl = document.getElementById('tabs');
+  const panelsEl = document.getElementById('panels');
   const toolsEl = document.getElementById('tools');
   const I = D.get('config.i18n');
   const UI_KEY = 'teleporter_ui_state';
@@ -51,27 +51,10 @@ export function createUI(D, ctx, DEV = false) {
   versionLabel.textContent = 'v' + D.get('config.meta.version');
   document.getElementById('title').replaceChildren(U.title, ' ', versionLabel);
 
-  const st = { chartOff: new Set(), tab: 'home', modal: null, modalStack: [], pager: {}, filters: {}, showArchived: false, vs: false, opened: new Set(), form: null, suggest: null, searching: false, cart: {}, sort: {}, scrollY: {}, lastKey: null, wiki: { q: '', tag: '', cur: null, hist: [], pos: -1, openCats: {}, tagOpen: false }, map: null, recordAll: null, settled: {} };
+  // the pop-ups that come back after a reload or a change of language; the rest depend on a moment of play and close
+  const RESTORABLE = ['settings', 'about', 'wiki', 'report', 'roster', 'items', 'antiques'];
+  const st = { chartOff: new Set(), modal: null, modalStack: [], pager: {}, filters: {}, showArchived: false, vs: false, opened: new Set(), form: null, suggest: null, searching: false, cart: {}, sort: {}, scrollY: 0, wiki: { q: '', tag: '', cur: null, hist: [], pos: -1, openCats: {}, tagOpen: false }, map: null, recordAll: null, settled: {} };
 
-  // ---------- navigation history ----------
-  // Each tab change gives the browser's Back and Forward buttons an entry.
-  // Render records the entry, so any way of changing page is covered without each place having to remember it.
-  const nav = { list: [], pos: -1, sid: String(Date.now()) };
-  const navSnap = () => ({ tab: st.tab, modal: st.modal });
-  const navSame = (a, b) => a.tab === b.tab;
-  function navCommit() {
-    const s = navSnap();
-    if (nav.pos < 0) {
-      nav.list = [s]; nav.pos = 0;
-      try { history.replaceState({ n: 0, sid: nav.sid }, ''); } catch (e) { /* history may be blocked */ }
-      return;
-    }
-    if (navSame(nav.list[nav.pos], s)) { nav.list[nav.pos] = s; return; }
-    nav.list = nav.list.slice(0, nav.pos + 1);
-    nav.list.push(s);
-    nav.pos += 1;
-    try { history.pushState({ n: nav.pos, sid: nav.sid }, ''); } catch (e) { /* history may be blocked */ }
-  }
   const eraList = () => D.get('config.eras');
   const E = () => ctx.era(st.form.eraId);
 
@@ -285,10 +268,9 @@ export function createUI(D, ctx, DEV = false) {
     try {
       const keeps = {};
       view.querySelectorAll('[data-keep]').forEach((el) => { keeps[el.dataset.keep] = el.scrollTop; });
-      const key = st.tab;
       sessionStorage.setItem(UI_KEY, JSON.stringify({
-        tab: st.tab, pager: st.pager, modal: st.modal && ['settings', 'about', 'wiki', 'report'].includes(st.modal.kind) ? st.modal : null, vs: st.vs, opened: [...st.opened], filters: st.filters, cart: st.cart, sort: st.sort,
-        wiki: st.wiki, map: { ...st.map, drag: null, justDragged: false }, form: st.form, scrollY: { ...st.scrollY, [key]: window.scrollY }, keeps,
+        pager: st.pager, modal: st.modal && RESTORABLE.includes(st.modal.kind) ? st.modal : null, vs: st.vs, opened: [...st.opened], filters: st.filters, cart: st.cart, sort: st.sort,
+        wiki: st.wiki, map: { ...st.map, drag: null, justDragged: false }, form: st.form, scrollY: window.scrollY, keeps,
         reloadOnly, modalScroll: modalEl.querySelector('.modalbg')?.scrollTop || 0,
       }));
       restoringOnNavigation = !reloadOnly;
@@ -301,10 +283,8 @@ export function createUI(D, ctx, DEV = false) {
     try {
       const o = JSON.parse(raw);
       if (o.reloadOnly && performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
-      if (o.tab === 'buy') st.tab = 'shop';
-      else if (Object.hasOwn(U.tabs, o.tab)) st.tab = o.tab;
       if (o.pager) st.pager = o.pager;
-      if (o.modal && ['settings', 'about', 'wiki', 'report'].includes(o.modal.kind)) st.modal = o.modal;
+      if (o.modal && RESTORABLE.includes(o.modal.kind)) st.modal = o.modal;
       if (!st.modal && o.sub && ctx.S().dispatches.some((d) => d.id === o.sub)) st.modal = { kind: 'report', id: o.sub };
       st.vs = !!o.vs;
       st.opened = new Set(o.opened || []);
@@ -324,7 +304,7 @@ export function createUI(D, ctx, DEV = false) {
       if (!Object.hasOwn(T.tags, st.wiki.tag)) st.wiki.tag = '';
       Object.assign(st.map, o.map);
       if (o.form && visibleEras().includes(o.form.eraId) && hiredIds().includes(o.form.staffId)) st.form = { ...st.form, ...o.form, items: keepItems(o.form.items) };
-      st.scrollY = o.scrollY || {};
+      st.scrollY = typeof o.scrollY === 'number' ? o.scrollY : 0;
       st.pendingKeeps = o.keeps || {};
       st.pendingModalScroll = o.modalScroll;
     } catch (e) { console.warn('界面状态恢复失败', e); }
@@ -420,13 +400,17 @@ export function createUI(D, ctx, DEV = false) {
     renderClock();
   });
 
-  // ---------- tabs ----------
+  // ---------- panels ----------
+  // The game is one page. The agency is three buttons in the header, employees, items and antiques, each opening its panel as a pop-up;
+  // the tools on the right open the wiki, the settings and the about page the same way. A panel is a whole place to work in, and the pop-ups opened from it
+  // show details, the record of a person, a wiki article or a report, and give the panel back when they close. See 2.1 of README_design.md.
+  const PANELS = () => U.panels;
   function renderTabs() {
-    const al = office.alerts();
-    const icons = D.get('config.ui.tab_icons');
+    const icons = D.get('config.ui.panel_icons');
     const tools = D.get('config.ui.tool_icons');
+    const open = st.modalStack.length ? st.modalStack[0].kind : st.modal?.kind;
     setHtml(toolsEl, Object.entries(U.tools).map(([k, label]) => `<button class="tool ${st.modal && st.modal.kind === k ? 'on' : ''}" data-act="modalopen" data-id="${k}" title="${esc(label)}" aria-label="${esc(label)}">${tools[k]}</button>`).join(''));
-    setHtml(tabsEl, Object.entries(U.tabs).map(([k, label]) => `<button data-tab="${k}" title="${esc(label)}" aria-label="${esc(label)}" class="${st.tab === k ? 'on' : ''}"><span class="ic" aria-hidden="true">${icons[k]}</span><span class="tx">${esc(label)}</span>${al[k] ? `<span class="badge">${al[k]}</span>` : ''}</button>`).join(''));
+    setHtml(panelsEl, Object.entries(PANELS()).map(([k, label]) => `<button id="panel-${k}" data-act="modalopen" data-id="${k}" aria-haspopup="dialog" title="${esc(label)}" aria-label="${esc(label)}" class="${open === k ? 'on' : ''}"><span class="ic" aria-hidden="true">${icons[k]}</span><span class="tx">${esc(label)}</span></button>`).join(''));
   }
 
   // ---------- agency: employees and hiring ----------
@@ -519,8 +503,6 @@ export function createUI(D, ctx, DEV = false) {
     return { id, name: staffName(D, id), swatch, profile: staffProfile(D, id), stats: statsLine(ctx.backend.staffStats(id)), traits: staffTraits(D, id) };
   }
 
-  let renderedHireSlots = null;
-  let renderedHireAffordable = null;
   function hireCountdown() {
     const S = ctx.S();
     const left = Math.max(0, S.hire.next - S.clock.day);
@@ -529,8 +511,7 @@ export function createUI(D, ctx, DEV = false) {
 
   function hireHtml() {
     const S = ctx.S();
-    renderedHireSlots = S.hire.slots;
-    renderedHireAffordable = S.funds >= O.hire_cost;
+    const affordable = S.funds >= O.hire_cost;
     const n = hiredIds().length;
     const icon = D.get('config.ui.currency_icons.funds');
     const box = listbox.html({
@@ -541,12 +522,12 @@ export function createUI(D, ctx, DEV = false) {
         { k: 'stats', label: U.office.col_stats, w: '24%', cell: (r) => `<div class="oneline">${esc(r.stats)}</div>` },
         { k: 'traits', label: U.office.col_traits, w: '17%', cell: (r) => `<span class="nowrap">${r.traits.map(traitChip).join('')}</span>` },
         { k: 'wage', label: U.office.col_wage, w: '12%', cls: 'num', cell: () => `<span class="nowrap"${tip(U.office.wage_after.replace('{a}', ri(office.wageTotal())).replace('{b}', ri(office.wageOf(n + 1))))}>+${ri(office.wageOf(n + 1) - office.wageTotal())} ${icon}</span>` },
-        { k: 'act', label: '', w: '14%', cls: 'num', cell: (r) => `<button class="primary" data-act="hire" data-id="${r.id}" ${renderedHireAffordable ? '' : 'disabled'}>${U.office.hire} ${O.hire_cost}</button>` },
+        { k: 'act', label: '', w: '14%', cls: 'num', cell: (r) => `<button class="primary" data-act="hire" data-id="${r.id}" ${affordable ? '' : 'disabled'}>${U.office.hire} ${O.hire_cost}</button>` },
       ],
     });
     return `<p class="muted">${U.office.hire_hint.replace('{n}', String(D.get('hiring.refresh_days')))} ${U.office.wage}${COLON}${ri(office.wageTotal())} → ${ri(office.wageOf(n + 1))} ${icon}</p>
       ${box}
-      <p class="muted" id="hire-next">${hireCountdown()}</p>`;
+      <p class="muted" id="hire-next"></p>`;
   }
 
   // Update the figures without replacing the completion button when funds or energy change.
@@ -1152,6 +1133,16 @@ export function createUI(D, ctx, DEV = false) {
       ${officeHtml()}`;
   }
 
+  // The three panels of the agency. The employees panel holds the roster and the candidates to hire below it, so hiring needs no pop-up of its own.
+  function panelHtml(kind) {
+    if (kind === 'items') return shop.itemsHtml();
+    if (kind === 'antiques') return shop.antiquesHtml();
+    return `<div class="muted">${staffSummaryHtml()}</div>
+      ${staffBoxHtml()}
+      ${shop.panelHeading('hire', U.office.hire_title)}
+      ${hireHtml()}`;
+  }
+
   // ---------- the record of one person ----------
   // Name, background, traits, the attributes of the day with the mood in them, the story, the tally of stars, and the trips of this person a page at a time.
   function staffModalHtml(id) {
@@ -1298,7 +1289,7 @@ export function createUI(D, ctx, DEV = false) {
   function closeModal() {
     if (st.modal && st.modal.kind === 'welcome') return;
     const fromHomeCompletion = st.modal?.kind === 'share' && st.modal.id === null;
-    const procurement = st.modal?.kind === 'procurement' ? st.modal.id : null;
+    const panel = st.modal && Object.hasOwn(PANELS(), st.modal.kind) ? st.modal.kind : null;
     // the wiki and the status page open over what is open and give it back, one step at a time
     st.modal = st.modal && ['wiki', 'staff', 'share', 'report'].includes(st.modal.kind) && st.modalStack.length ? st.modalStack.pop() : null;
     if (reportBackScroll.has(st.modal)) {
@@ -1311,7 +1302,7 @@ export function createUI(D, ctx, DEV = false) {
     }
     render();
     if (fromHomeCompletion) document.getElementById('home-complete')?.focus();
-    if (procurement) document.getElementById(`open-${procurement}`)?.focus({ preventScroll: true });
+    if (panel && !st.modal) document.getElementById(`panel-${panel}`)?.focus({ preventScroll: true });
   }
   function modalBody(dispatch) {
     const m = st.modal;
@@ -1323,22 +1314,31 @@ export function createUI(D, ctx, DEV = false) {
     if (m.kind === 'about') return `<div class="mbox narrow">${aboutHtml()}</div>`;
     if (m.kind === 'report') return `<div class="mbox wide reportbox" role="dialog" aria-modal="true" aria-label="${esc(U.report.view)}">${reportHtml(m.id)}</div>`;
     if (m.kind === 'staff') return `<div class="mbox wide">${staffModalHtml(m.id)}</div>`;
-    if (m.kind === 'procurement') {
-      const hiring = m.id === 'hire';
-      const title = hiring ? U.office.hire_title : U.shop[m.id].name;
-      const content = hiring ? hireHtml() : shop.purchaseHtml(m.id);
-      return `<div class="mbox wide procurement" role="dialog" aria-modal="true" aria-labelledby="procurement-title"><h2 id="procurement-title" tabindex="-1">${esc(title)}</h2>${content}</div>`;
-    }
+    if (Object.hasOwn(PANELS(), m.kind)) return `<div class="mbox wide panelbox" role="dialog" aria-modal="true" aria-labelledby="panel-title"><h2 id="panel-title" tabindex="-1">${esc(PANELS()[m.kind])}</h2>${panelHtml(m.kind)}</div>`;
     if (m.kind === 'place') return `<div class="mbox wide">${worldMap.placeHtml(m.place)}</div>`;
     if (m.kind === 'dispatch') return `<div class="mbox wide">${m.from ? `<p><button class="ghost" data-act="modalplace" data-id="${esc(m.from)}">‹ ${U.map.back_list}</button></p>` : ''}<div class="storyfull">${dispatch.story}</div><div class="dispatchdesk">${dispatch.desk}</div></div>`;
     const d = share.dispatch(m.id);
     return m.kind === 'share' && (d || d === null) ? `<div class="mbox sharebox" role="dialog" aria-modal="true" aria-labelledby="share-title">${share.html(d)}</div>` : '';
   }
   let modalRedrawPending = false;
+  // A panel follows the clock only when what it shows changes in kind: someone leaves, comes home or rests, the offer of candidates turns,
+  // an antique is found or the funds cross the price of hiring. The mood and the balances in it wait for the next click, as a page would,
+  // so a panel is not drawn again each tick under the pointer of the player.
+  let panelKey = null;
+  const panelTickKey = () => {
+    const S = ctx.S();
+    return JSON.stringify([st.modal.kind, hiredIds().map((id) => id + staffState(id)), S.hire?.slots.map((x) => x.id), S.antiques.length, S.locks.length, S.funds >= O.hire_cost, S.secretary]);
+  };
   function renderModal(fromTick) {
     modalRedrawPending = fromTick === true && editingWithin(modalEl);
     if (modalRedrawPending) return;
     if (fromTick === true && st.modal?.kind === 'report') return;
+    const isPanel = st.modal && Object.hasOwn(PANELS(), st.modal.kind);
+    if (isPanel) {
+      const key = panelTickKey();
+      if (fromTick === true && key === panelKey) return;
+      panelKey = key;
+    } else panelKey = null;
     const dispatch = st.modal?.kind === 'dispatch' ? { story: storyBoxHtml(), desk: deskHtml() } : null;
     const inner = modalBody(dispatch);
     // only a pop-up the game forces open stops the clock, see config.clock.hold_modals; one the player opens leaves it running
@@ -1371,7 +1371,16 @@ export function createUI(D, ctx, DEV = false) {
     const bg = modalEl.querySelector('.modalbg');
     if (bg && bg.scrollTop !== scroll) bg.scrollTop = scroll;
     if (st.modal && st.modal.kind === 'share') share.draw(share.dispatch(st.modal.id));
+    fillHireCountdown();
     fillPulseRank();
+  }
+  // The countdown to the next candidates changes every tick, so it is written into its line after the panel is drawn and not into the panel,
+  // which keeps the panel the same from one tick to the next and the pop-up is not drawn again for it.
+  function fillHireCountdown() {
+    const el = document.getElementById('hire-next');
+    if (!el) return;
+    const countdown = hireCountdown();
+    if (el.textContent !== countdown) el.textContent = countdown;
   }
 
   // The rank of this traveller at a place, from the shared counting service; nothing is shown when it cannot be reached.
@@ -1393,19 +1402,17 @@ export function createUI(D, ctx, DEV = false) {
   // ---------- render ----------
   let viewHtml = null;
   let viewRedrawPending = false;
-  let renderedAntiqueCount = null;
   function render(fromTick) {
     office.ensureHire();
     renderTabs();
     renderResources();
     viewRedrawPending = fromTick === true && editingWithin(view);
     if (viewRedrawPending) { renderModal(true); return; }
-    const html = st.tab === 'shop' ? shop.html(staffBoxHtml(), staffSummaryHtml()) : homeHtml();
-    const key = st.tab;
-    if (key === 'shop') renderedAntiqueCount = ctx.S().antiques.length;
-    if (fromTick === true && html === viewHtml && key === st.lastKey) { renderModal(true); return; }
+    const html = homeHtml();
+    if (fromTick === true && html === viewHtml) { renderModal(true); return; }
+    const first = viewHtml === null;
+    const y = window.scrollY;
     viewHtml = html;
-    if (st.lastKey !== null) st.scrollY[st.lastKey] = window.scrollY;
     const keeps = {};
     view.querySelectorAll('[data-keep]').forEach((el) => { keeps[el.dataset.keep] = el.scrollTop; });
     const act = document.activeElement;
@@ -1416,9 +1423,7 @@ export function createUI(D, ctx, DEV = false) {
       view.querySelectorAll('[data-keep]').forEach((el) => { if (el.dataset.keep in st.pendingKeeps) el.scrollTop = st.pendingKeeps[el.dataset.keep]; });
       st.pendingKeeps = null;
     }
-    window.scrollTo(0, st.scrollY[key] || 0);
-    st.lastKey = key;
-    navCommit();
+    window.scrollTo(0, first ? st.scrollY : y);
     renderTabs();
     renderModal(fromTick);
     if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch (e) { /* number inputs have no selection */ } } }
@@ -1435,7 +1440,6 @@ export function createUI(D, ctx, DEV = false) {
     const d = st.map.cat ? office.launchLight(st.map.cat, st.form.staffId, Number(st.form.seed) || 1, sceneKit()) : office.launch(st.form.eraId, formSpec());
     if (!d) return;
     ctx.audio.sfx('send');
-    st.tab = 'home';
     st.modal = null;
     st.form.plots = [];
     renderClock();
@@ -1493,11 +1497,6 @@ export function createUI(D, ctx, DEV = false) {
     else if (act === 'recall') { const r = office.recall(id); if (r.ok) openReport(id); renderClock(); render(); }
     else if (act === 'open') openReport(id);
     else if (act === 'fire') { office.dismiss(id); render(); }
-    else if (act === 'procurement') {
-      st.modal = { kind: 'procurement', id };
-      render();
-      document.getElementById('procurement-title')?.focus();
-    }
     else if (act === 'hire') { if (office.hire(id)) ctx.audio.sfx('coin'); render(); }
     else if (act === 'wiki') {
       if (!wiki.go(id)) return;
@@ -1558,7 +1557,6 @@ export function createUI(D, ctx, DEV = false) {
     else if (act === 'sfxtry') ctx.audio.sfx(id);
     else if (act === 'saveexport') settingsPage.exportSave();
     else if (act === 'settingsreset') { ctx.settings.reset(); ctx.audio.setEnabled(ctx.settings.get('music_autostart')); render(); }
-    else if (act === 'go') { st.tab = id; st.modal = null; render(); }
     else if (act === 'vs') { st.vs = !st.vs; render(); }
     else if (act === 'tlf') { st.tlf = b.dataset.k; render(); }
     else if (act === 'chartline') { const k = b.dataset.chart + ':' + b.dataset.k; if (st.chartOff.has(k)) st.chartOff.delete(k); else st.chartOff.add(k); render(); }
@@ -1570,8 +1568,6 @@ export function createUI(D, ctx, DEV = false) {
       const d = ctx.S().dispatches.find((x) => x.id === id);
       const fresh = newForm(d.eraId);
       st.form = { ...fresh, staffId: d.spec.staffId, items: Object.fromEntries(Object.entries(d.spec.items).map(([k, n]) => [k, Math.min(n, ctx.S().inv[k] || 0)])), seed: DEV ? d.spec.seed : fresh.seed };
-      
-      st.tab = 'home';
       st.map.cat = null;
       st.modalStack = [];
       st.modal = { kind: 'dispatch' };
@@ -1581,6 +1577,7 @@ export function createUI(D, ctx, DEV = false) {
   }
   view.addEventListener('click', onClick);
   toolsEl.addEventListener('click', onClick);
+  panelsEl.addEventListener('click', onClick);
   resEl.addEventListener('click', onClick);
   function onToggle(ev) {
     const t = ev.target;
@@ -1641,22 +1638,6 @@ export function createUI(D, ctx, DEV = false) {
     else if (t.id === 'seed') { st.form.seed = Number(t.value) || 1;  }
   }
   view.addEventListener('change', onChange);
-  window.addEventListener('popstate', (ev) => {
-    const n = ev.state && ev.state.sid === nav.sid ? ev.state.n : null;
-    if (n === null || !nav.list[n]) return;
-    nav.pos = n;
-    const s = nav.list[n];
-    st.tab = s.tab; st.modal = s.modal || null; st.modalStack = [];
-    render();
-  });
-  tabsEl.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-tab]');
-    if (!b) return;
-    st.tab = b.dataset.tab;
-    st.modal = null;
-    render();
-  });
-
   // A return shows a note that fades by itself, with the seconds left drawn as a bar, and the reports wait on the home page.
   const toastEl = document.createElement('div');
   toastEl.id = 'toasts';
@@ -1675,7 +1656,7 @@ export function createUI(D, ctx, DEV = false) {
   toastEl.addEventListener('click', (ev) => {
     if (!ev.target.closest('[data-act=toastgo]')) return;
     toastEl.innerHTML = '';
-    st.modal = null; st.tab = 'home';
+    st.modal = null; st.modalStack = [];
     render();
   });
 
@@ -1688,34 +1669,21 @@ export function createUI(D, ctx, DEV = false) {
     if (autoRunning) office.autoStep();
     office.updateIdleClock();
     if (pressed) {
-      if (fresh.length && st.tab === 'home') viewRedrawPending = true;
+      if (fresh.length) viewRedrawPending = true;
       if (fresh.length && st.modal) modalRedrawPending = true;
       return;
     }
     renderClock();
     renderTabs();
     const transit = ctx.S().dispatches.some((d) => !d.claimed);
-    if (st.tab === 'home') {
-      if (fresh.length || autoRunning || transit || viewRedrawPending || modalRedrawPending) render(true);
-      else {
-        const panel = document.getElementById('home-staff-panel');
-        if (panel && !editingWithin(panel)) setHtml(panel, staffStatusHtml());
-      }
-    } else if (viewRedrawPending) {
-      render(true);
-    } else if (st.tab === 'shop' && renderedAntiqueCount !== ctx.S().antiques.length) {
-      render(true);
-    } else if (st.modal?.kind === 'procurement') {
-      const S = ctx.S();
-      if (st.modal.id !== 'hire' || renderedHireSlots !== S.hire.slots || renderedHireAffordable !== (S.funds >= O.hire_cost) || modalRedrawPending) renderModal(true);
-    } else if (modalRedrawPending || (fresh.length && st.modal)) {
-      renderModal(true);
+    // the page is drawn again while someone is out, and a panel follows the clock through renderModal, which leaves the pop-up alone when nothing changed
+    if (fresh.length || autoRunning || transit || viewRedrawPending || modalRedrawPending) render(true);
+    else {
+      const panel = document.getElementById('home-staff-panel');
+      if (panel && !editingWithin(panel)) setHtml(panel, staffStatusHtml());
+      if (st.modal && (Object.hasOwn(PANELS(), st.modal.kind) || fresh.length)) renderModal(true);
     }
-    const hireNext = document.getElementById('hire-next');
-    if (hireNext && renderedHireSlots === ctx.S().hire.slots) {
-      const countdown = hireCountdown();
-      if (hireNext.textContent !== countdown) hireNext.textContent = countdown;
-    }
+    fillHireCountdown();
     renderResources();
   }
   createHeaderLines(D, document.getElementById('quote')).start();

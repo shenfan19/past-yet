@@ -121,26 +121,25 @@ export function createShop(X) {
     return `<button data-act="sellspares" ${spares ? '' : 'disabled'}>${esc(S_.sell_spares)}${spares ? ` ×${spares} · ${spareFund} ${icon('funds')}` : ''}</button>`;
   }
 
-  const shopButton = (id) => `<button id="open-${id}" data-act="procurement" data-id="${id}" aria-haspopup="dialog">${esc(S_.buy)} · ${esc(S_[id].name)}</button>`;
-  const agencyHeading = (id, label, actions) => `<div class="sec agency-heading" id="shop-${id}">
+  // A heading of a section inside a panel, with the actions of that section on its right.
+  const panelHeading = (id, label, actions = '') => `<div class="sec agency-heading" id="shop-${id}">
     <span class="agency-heading-title">${esc(label)}</span><span class="row">${actions}</span></div>`;
 
-  function html(staff, staffSummary) {
-    const hireButton = `<button id="open-hire" data-act="procurement" data-id="hire" aria-haspopup="dialog">${esc(U.office.hire)}</button>`;
-    return `
-      ${agencyHeading('staff', U.office.staff, hireButton)}
-      <div class="muted">${staffSummary}</div>
-      ${staff}
-      ${agencyHeading('inv', S_.inv_title, shopButton('modern') + shopButton('future'))}
+  // The items panel: what the agency holds, then the modern shop and the future shop below it, all in one pop-up, so buying and selling are seen together.
+  function itemsHtml() {
+    return `${panelHeading('inv', S_.stock)}
       <p class="muted">${esc(S_.inv_hint)}</p>${invBox()}
-      ${agencyHeading('ants', S_.antiques_title, transferSparesButton())}
-      <p class="muted">${esc(S_.antiques_hint)}</p>${antiqueBox()}`;
+      ${['modern', 'future'].map(shopSection).join('')}`;
+  }
+  function shopSection(id) {
+    const cur = curOf(id);
+    return `${panelHeading(id, S_[id].name, `<span class="muted">${esc(U.office[cur])}${COLON}<b>${Math.floor(bal(cur))}</b> ${icon(cur)}</span>`)}
+      <p class="muted">${esc(S_[id].desc)}</p>${shopBox(id)}`;
   }
 
-  function purchaseHtml(id) {
-    const cur = curOf(id);
-    return `<p class="muted">${esc(S_[id].desc)}</p>
-      <p>${esc(U.office[cur])}${COLON}<b>${Math.floor(bal(cur))}</b> ${icon(cur)}</p>${shopBox(id)}`;
+  // The antiques panel: the antiques found, anchoring and the transfer to the institute.
+  function antiquesHtml() {
+    return `<div class="row panel-actions"><span class="muted">${esc(S_.antiques_hint)}</span>${transferSparesButton()}</div>${antiqueBox()}`;
   }
 
   function act(a, id) {
@@ -196,5 +195,5 @@ export function createShop(X) {
     }
     return false;
   }
-  return { html, purchaseHtml, act };
+  return { itemsHtml, antiquesHtml, panelHeading, act };
 }

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The Agency tab is gone and the game is one page. Employees, Items and Antiques are buttons in the top bar, each opening its panel over the map. The Employees panel lists the candidates to hire below the roster, and the Items panel shows the stock, the shop and the future shop one under the other, so buying no longer opens a second window. Records, wiki articles and reports opened from a panel return to it when closed, and an open panel comes back after a reload.
+
 - All 144 stories in normal play now have catalogue cards, reports, historical timelines, echoes and share excerpts in Simplified Chinese, English, Traditional Chinese, French, Spanish, Japanese, Korean and Russian. The Guangzhou 1924 scenario also has complete text for its full simulation in all eight languages.
 
 - Twenty story cards, from Cao Xueqin to Mozart’s Requiem, now have Traditional Chinese, French, Spanish, Japanese, Korean and Russian text for their catalogue cards, reports, historical echoes and share excerpts.

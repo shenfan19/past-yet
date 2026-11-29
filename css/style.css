@@ -86,7 +86,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .about p { margin: 6px 0; }
 /* Wrap the office and clock groups independently so the time controls stay together. */
 #navrow { flex: 1 0 100%; order: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; border-top: 1px solid var(--line); padding-top: 6px; }
-#tabs { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-start; }
+#panels { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-start; }
 #res { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; margin-inline-start: auto; font-size: 15px; }
 #res .rv { display: inline-flex; align-items: baseline; gap: 4px; cursor: default; }
 #res .rv b { font: 600 18px "Noto Serif SC", serif; white-space: nowrap; }
@@ -94,8 +94,8 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 #res .home-energy { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 #home-complete { padding: 3px 7px; font-size: 12px; }
 #home-complete .home-complete-icon { display: none; }
-#tabs button { border-color: transparent; background: transparent; font-size: 15px; font-weight: 600; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-#tabs button.on { border-color: var(--ink); background: var(--card); }
+#panels button { border-color: transparent; background: transparent; font-size: 15px; font-weight: 600; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+#panels button.on { border-color: var(--ink); background: var(--card); }
 
 #view { max-width: 980px; margin: 0 auto; padding: 16px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
@@ -328,7 +328,7 @@ ul.stages li.dim { color: var(--ink2); }
 #clock .clock-options { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; font-size: 12px; line-height: 1.3; }
 #clock .clock-options label { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; cursor: pointer; white-space: nowrap; }
 #clock .clock-options input { margin: 0; accent-color: var(--stamp); }
-#tabs .ic { font-size: 16px; }
+#panels .ic { font-size: 16px; }
 @media (max-width: 1440px) {
   #clock .chipwrap:has(.clock-start-hint) { display: none; }
 }
@@ -344,7 +344,7 @@ ul.stages li.dim { color: var(--ink2); }
   #clock .clock-date-short { display: inline; }
 }
 @media (max-width: 1200px) and (min-width: 761px) {
-  #tabs button { padding-inline: 5px; font-size: 14px; }
+  #panels button { padding-inline: 5px; font-size: 14px; }
   #res .rv b { font-size: 16px; }
   #clock { gap: 4px 8px; padding-inline-start: 10px; }
 }
@@ -354,9 +354,9 @@ ul.stages li.dim { color: var(--ink2); }
 }
 @media (max-width: 560px) {
   #top { padding-inline: 8px; }
-  #tabs { gap: 2px; }
-  #tabs button { min-width: 0; padding: 4px 2px; gap: 2px; }
-  #tabs .tx { display: none; }
+  #panels { gap: 2px; }
+  #panels button { min-width: 0; padding: 4px 2px; gap: 2px; }
+  #panels .tx { display: none; }
   #res { gap: 4px 6px; font-size: 13px; }
   #res .rv { gap: 2px; }
   #res .rv b { font-size: 15px; }
@@ -444,6 +444,8 @@ body.modal-open { overflow: hidden; }
 .mwrap { position: relative; width: min(1000px, 100%); margin: auto; }
 .mbox { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
 .mbox.wide .desk .lbox { height: 300px; }
+.panelbox > h2 { margin: 0 0 8px; }
+.panelbox .panel-actions { justify-content: space-between; margin-bottom: 8px; }
 .mclose { position: absolute; top: 8px; right: 8px; z-index: 2; }
 .mwrap:has(.sharebox) { width: min(560px, 100%); }
 

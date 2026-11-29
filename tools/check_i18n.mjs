@@ -60,7 +60,7 @@ const Dzz = await loadData(reader, (t) => yaml.load(t), () => 'not-configured');
 const en = await loadData(reader, (t) => yaml.load(t), () => I.fallback);
 const check = (label, ok) => { console.log(label + ':', ok ? 'ok' : 'MISMATCH'); if (!ok) bad++; };
 check('partial language uses its own key', Dxx.get('text.ui.title') === 'Partial title');
-check('partial language falls back for the rest', Dxx.get('text.ui.tabs.home') === en.get('text.ui.tabs.home'));
+check('partial language falls back for the rest', Dxx.get('text.ui.panels.roster') === en.get('text.ui.panels.roster'));
 check('partial language falls back for story text', JSON.stringify(Dxx.get('text.eras')) === JSON.stringify(en.get('text.eras')));
 check('partial encyclopedia falls back key by key', Dxx.get('enc_text.refs.game') === 'Partial game ref' && Dxx.get('enc_text.refs.lm') === en.get('enc_text.refs.lm'));
 check('language without a file reads the fallback', Dyy.get('text.ui.title') === en.get('text.ui.title') && Dyy.lang === 'yy');
@@ -71,9 +71,9 @@ check('Traditional Chinese regions and script use the Traditional locale', ['zh-
 check('explicit Simplified Chinese script wins over the region', ['zh-CN', 'zh-SG', 'zh-Hans-HK'].every((tag) => pickLocale(I, null, null, [tag]) === 'zh'));
 check('unsupported preferences are skipped in browser order', pickLocale(I, 'de', null, ['de-DE', 'es-MX', 'fr-CA']) === 'es');
 check('unsupported browser languages fall back to English', pickLocale(I, null, null, ['pt-BR']) === I.fallback);
-for (const [code, agency] of Object.entries({ 'zh-Hant': '事務所', fr: 'Agence', es: 'Agencia', ja: '事務所', ko: '사무소', ru: 'Агентство' })) {
+for (const [code, agency] of Object.entries({ 'zh-Hant': '員工', fr: 'Employés', es: 'Empleados', ja: '職員', ko: '직원', ru: 'Сотрудники' })) {
   const localized = await loadData(reader, (t) => yaml.load(t), () => code);
-  check(`${code} uses its own navigation`, localized.lang === code && localized.get('text.ui.tabs.shop') === agency);
+  check(`${code} uses its own navigation`, localized.lang === code && localized.get('text.ui.panels.roster') === agency);
 }
 
 function covers(base, translated) {
