@@ -84,10 +84,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .about h3::before { content: ''; display: inline-block; width: 4px; height: 1em; background: var(--stamp); margin-right: 8px; vertical-align: -2px; border-radius: 2px; }
 .jumps { margin: 10px 0 12px; padding: 8px 10px; background: var(--paper2); border-radius: 4px; line-height: 1.9; }
 .about p { margin: 6px 0; }
-/* Wrap the office and clock groups independently so the time controls stay together. */
+/* The second row: what the agency stands at on the left, the clock and then the funds and energy, and the panels that open on the right,
+   under the tools of the first row. The groups wrap on their own so the time controls stay together. */
 #navrow { flex: 1 0 100%; order: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; border-top: 1px solid var(--line); padding-top: 6px; }
-#panels { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-start; }
-#res { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; margin-inline-start: auto; font-size: 15px; }
+#panels { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; }
+#res { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 8px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); font-size: 15px; }
 #res .rv { display: inline-flex; align-items: baseline; gap: 4px; cursor: default; }
 #res .rv b { font: 600 18px "Noto Serif SC", serif; white-space: nowrap; }
 #res .rv .muted { font-size: 12px; }
@@ -315,9 +316,9 @@ ul.stages li.dim { color: var(--ink2); }
 #quote { flex: 1 1 160px; min-width: 0; font: italic 13px/1.45 "Noto Serif SC", serif; color: var(--ink2); overflow-wrap: anywhere; transition: opacity .6s; }
 #quote.fade { opacity: 0; }
 #quote .quote-source { display: inline-block; max-width: 100%; color: var(--link); font-size: 12px; font-style: normal; text-decoration: underline dotted; }
-#clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-inline-size: 100%; margin-inline: auto; padding-inline-start: 12px; }
+#clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 10px; max-inline-size: 100%; }
 #clock .clock-playback { display: inline-flex; align-items: center; gap: 8px; }
-#clock .clock-side { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; max-inline-size: 100%; }
+#clock .clock-side { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 10px; max-inline-size: 100%; }
 #clock .chipwrap:empty { display: none; }
 #clock .ctl { display: inline-flex; align-items: stretch; gap: 3px; }
 #clock .clock-play { display: grid; place-items: center; inline-size: 42px; min-block-size: 38px; padding: 0; background: var(--stamp); color: white; border-color: var(--stamp); }
@@ -332,11 +333,6 @@ ul.stages li.dim { color: var(--ink2); }
 @media (max-width: 1440px) {
   #clock .chipwrap:has(.clock-start-hint) { display: none; }
 }
-@media (min-width: 1120px) {
-  #navrow { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, max-content) minmax(max-content, 1fr); }
-  #clock { display: contents; }
-  #clock .clock-side { justify-content: flex-start; min-inline-size: 0; }
-}
 @media (max-width: 1366px) {
   #home-complete .home-complete-label { display: none; }
   #home-complete .home-complete-icon { display: inline; }
@@ -346,11 +342,12 @@ ul.stages li.dim { color: var(--ink2); }
 @media (max-width: 1200px) and (min-width: 761px) {
   #panels button { padding-inline: 5px; font-size: 14px; }
   #res .rv b { font-size: 16px; }
-  #clock { gap: 4px 8px; padding-inline-start: 10px; }
+  #clock { gap: 4px 8px; }
 }
 @media (max-width: 760px) {
   #quote { order: 1; flex: 1 0 100%; }
   #clock { order: 1; flex: 1 0 100%; padding: 5px 0 0; border-top: 1px solid var(--line); }
+  #res { padding-inline-start: 0; border-inline-start: 0; }
 }
 @media (max-width: 560px) {
   #top { padding-inline: 8px; }

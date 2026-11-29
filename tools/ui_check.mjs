@@ -117,6 +117,12 @@ try {
     return [x, y, width, height].join(',');
   }).join('|'));
   const homeHeader = await headerLayout();
+  ok('the second row reads the clock, then the funds and energy, with the panels at the right end', await page.evaluate(() => {
+    const r = (q) => document.querySelector(q).getBoundingClientRect();
+    const row = r('#navrow'), clock = r('.clock-playback'), res = r('#res'), panels = r('#panels');
+    return clock.left - row.left < 4 && clock.right <= res.left && res.right <= panels.left && row.right - panels.right < 4 && Math.abs(clock.top - panels.top) < 20;
+  }));
+  await page.locator('#top').screenshot({ path: path.join(outDir, '0_header.png') });
   await go('shop');
   ok('an open panel leaves the header layout as it was', await headerLayout() === homeHeader);
   const returnHome = page.locator('#home-complete');
@@ -641,7 +647,10 @@ try {
   const claimedBefore = await page.evaluate(() => window.__game.ctx.S().dispatches.filter((d) => d.claimed).length);
   await page.waitForFunction((b) => window.__game.ctx.S().dispatches.filter((d) => d.claimed).length > b, claimedBefore, { timeout: 60000 });
   ok('auto mode dispatches and claims by itself', true);
-  ok('auto mode anchors a found antique and sells spares when funds are short', await page.evaluate(() => { const S = window.__game.ctx.S(); return S.locks.includes('clinic_bell') && S.locks.includes('relic_newton_cambridge') && S.antiques.filter((x) => x === 'relic_newton_cambridge').length === 1; }));
+  // a report claimed in the same step can lift the funds over the reserve, so they are made short again after the claim and the spares are awaited
+  await page.evaluate(() => { window.__game.ctx.S().funds = 150; });
+  const sparesSold = await page.waitForFunction(() => window.__game.ctx.S().antiques.filter((x) => x === 'relic_newton_cambridge').length === 1, null, { timeout: 15000 }).then(() => true, () => false);
+  ok('auto mode anchors a found antique and sells spares when funds are short', sparesSold && await page.evaluate(() => { const S = window.__game.ctx.S(); return S.locks.includes('clinic_bell') && S.locks.includes('relic_newton_cambridge'); }));
   await go('shop');
   await page.click('[data-act=appoint][data-id=s_zhou]');
   await page.locator('[data-clk=auto]').dispatchEvent('click');

@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## 0.15.0, 2026-11-29
 
+- The second row of the top bar now starts with the date and the clock controls, followed by the funds and time energy. The Employees, Items and Antiques buttons sit at its right end, under the Wiki, Settings and About icons.
 - Below the map and the time axis the page now splits in two: employee status on the left, the log of trips on the right, one line each. The log drops the year and place columns, which now show in the tooltip of the stars and in the report.
 - The developer test employees no longer appear among the candidates to hire, and a save that offered one opens normally outside the developer mode.
 
