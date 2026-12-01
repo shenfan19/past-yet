@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The report no longer says which traveller you are to reach a place. The page only counts visitors to the site, and About, Data and privacy says so.
+
 ## 0.21.0, 2026-11-29
 
 - The date in the top bar is always written in full in the words of each language, also on a narrow window, never cut to a short form with a two-digit year.
