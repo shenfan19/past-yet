@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The report no longer says which traveller you are to reach a place. The page only counts visitors to the site, and About, Data and privacy says so.
+- The report no longer says which traveller you are to reach a place. The page only counts visitors to the site, and About, Data and privacy says so, including that the hash used to count a visitor once a day is kept only for that day and the next.
 
 ## 0.21.0, 2026-11-29
 
