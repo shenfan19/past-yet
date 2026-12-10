@@ -59,6 +59,10 @@ In **Workers & Pages**, import the GitHub repository as a Worker using these set
 - `js/narrate.js`: turns the structured log into report text. The only place an optional AI narrator would plug in.
 - `js/ui.js`: the page.
 
+## LM body model
+
+The traveller body uses the LM Pack integration, not the retired game bridge export. Select `games/past_yet/traveler_stay` in **Export → LM Pack**, download the Model data pack and generic Sim runtime, and merge both ZIPs into the repository root. The game keeps its adapter at `lm/adapter.yaml`; the Pack supplies `lm/slots.json` and `lm/packs/traveler_stay@2/`. Past-yet has no body optimization target, so it does not produce an Opt pack. Full export, install, input mapping and validation notes are in [`lm/README.md`](lm/README.md).
+
 ## License
 
 MIT. The name and logos are not licensed. `vendor/js-yaml.min.js` is MIT licensed by its authors.

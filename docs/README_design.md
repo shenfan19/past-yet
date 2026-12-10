@@ -10,6 +10,8 @@ The goal is to collect enough time energy to go back to your own time and see yo
 
 The game grew out of Life Matters, LM, and was meant from the start to let the traveller live through the hardship of the past. Disease, heat, cold, hunger, sleepless nights, grief and hostility press on the employee every day of a stay, the LM core reads what they do to the body, and someone who can no longer go on is sent home. The pressure of a place is written as the history has it and is not lowered to make a trip easy. Where it presses hard, getting through is the difficulty.
 
+The body model now follows the LM Pack contract used by Care: the model library owns `games/past_yet/traveler_stay`, the game owns `lm/adapter.yaml`, and the Pack supplies the flattened model and contract-2 Sim runtime. The adapter maps daily exposures to named LM inputs; the game still owns dispatch logic and settlement. See [`../lm/README.md`](../lm/README.md) for repeatable export and install steps.
+
 ## Pressure and the body
 
 An event card names at most three pressure channels, each at level 1 to 3, in `channels`. Defence against them comes in three layers:

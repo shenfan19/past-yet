@@ -8,9 +8,9 @@ import { evalScene, pointDays } from './scene_core.js';
 import { runStay, effectiveChannels } from './stay.js';
 import { officeStay, historicalDays } from './travel_time.js';
 import { participation } from './participation.js';
-import { LMCore } from '../vendor/lm_core/index.js';
+import { LMCore } from '../lm/runtime/sim/index.js';
 
-export function createLocalBackend(D, core = new LMCore({ model: D.get('core_model'), bridge: D.get('core_bridge') })) {
+export function createLocalBackend(D, core = new LMCore({ model: D.get('lm_model'), pack: D.get('lm_pack') })) {
   const eras = {};
   for (const id of D.get('config.eras')) eras[id] = sim.compileEra(D.get('era_raw.' + id), D, id);
   // the place of an era: what its model says, and where the model is silent, what the card of its event says

@@ -1,0 +1,370 @@
+{
+ "pack_version": 2,
+ "pack_id": "traveler_stay@2",
+ "kind": "sim",
+ "source": "games/past_yet/traveler_stay",
+ "description": {
+  "problem": "The travelling employee's body under the historical exposures of a Past-yet dispatch.",
+  "method": "Imports the shared traveler body system, advances in thirty-minute steps, and exposes the nine normalized readouts used by the game. The game writes daily inputs for the traveller and an unexposed reference subject, then uses their difference to update staff attributes and evacuation risk.",
+  "limitations": "Loneliness remains a game rule. Daily exposures and readout thresholds are game assumptions; historical calibration varies by era."
+ },
+ "step_minutes": 30.0,
+ "start_date": "2026-01-01",
+ "inputs": {
+  "carb_pct": {
+   "unit": "fraction",
+   "value": 0.5,
+   "delivery": "total",
+   "description": "碳水化合物占食物能量的比例，与蛋白质比例之和不得超过 1，剩余部分为脂肪。"
+  },
+  "protein_pct": {
+   "unit": "fraction",
+   "value": 0.17,
+   "delivery": "total",
+   "description": "蛋白质占食物能量的比例。"
+  },
+  "fiber_g": {
+   "unit": "g",
+   "value": 25.0,
+   "delivery": "total",
+   "description": "每日膳食纤维摄入量。"
+  },
+  "sodium_g": {
+   "unit": "g",
+   "value": 3.4,
+   "delivery": "total",
+   "description": "每日钠摄入量，1 g 钠约等于 2.5 g 食盐。"
+  },
+  "alcohol_g": {
+   "unit": "g",
+   "value": 5.0,
+   "delivery": "total",
+   "description": "每日纯酒精摄入量，一个标准杯约 14 g。"
+  },
+  "water_l": {
+   "unit": "L",
+   "value": 2.4,
+   "delivery": "level",
+   "description": "每日饮水和饮品的液体摄入量，不含食物自带水分。"
+  },
+  "diet_quality": {
+   "unit": "score",
+   "value": 0.6,
+   "delivery": "total",
+   "description": "饮食质量综合评分，0 代表精制糖和加工食品为主，1 代表蔬果全谷物和优质蛋白为主，同时影响微量营养素、肠道菌群和炎症。"
+  },
+  "aerobic_min": {
+   "unit": "min",
+   "value": 20.0,
+   "delivery": "level",
+   "description": "日均中高强度有氧运动时间，代谢当量按 6 计。"
+  },
+  "resistance_min": {
+   "unit": "min",
+   "value": 5.0,
+   "delivery": "total",
+   "description": "日均抗阻训练时间，代谢当量按 4 计。"
+  },
+  "sleep_hours": {
+   "unit": "h",
+   "value": 7.5,
+   "delivery": "level",
+   "description": "每晚实际睡眠时长。"
+  },
+  "stress_load": {
+   "unit": "score",
+   "value": 0.3,
+   "delivery": "level",
+   "description": "心理压力负荷，0 为无压力，1 为持续极端压力，默认 0.3 对应普通工作生活压力。"
+  },
+  "smoking_cigs": {
+   "unit": "cigarettes",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "每日吸烟支数。"
+  },
+  "pathogen_challenge": {
+   "unit": "dose",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "每日病原体暴露剂量，1 表示足以引起中等强度感染的接种量，用于设定急性感染发作。"
+  },
+  "hypothyroid_severity": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "甲状腺功能低下的严重程度，0 为正常，1 为重度。"
+  },
+  "iron_loss_extra_mg": {
+   "unit": "mg",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "每日额外铁损失，用于设定月经、消化道慢性出血或反复献血造成的铁丢失，0 表示只有基础损失。"
+  },
+  "malabsorption_severity": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "肠道吸收不良的严重程度，0 为正常，1 为重度，用于设定乳糜泻或炎症性肠病一类的吸收障碍。"
+  },
+  "sex_female": {
+   "unit": "flag",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "参考个体性别，0 为成年男性参考，1 为成年女性参考，决定参考体成分、血红蛋白、血脂、月经失铁与绝经后效应的取值。"
+  },
+  "water_safety": {
+   "unit": "score",
+   "value": 1.0,
+   "delivery": "total",
+   "description": "饮水与卫生条件，1 表示现代供水与排污，0 表示水源被粪便污染且无卫生设施，决定肠道感染与寄生虫的暴露。"
+  },
+  "crowding": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "居住拥挤与密切接触程度，0 表示现代分散居住，1 表示多人同室长期共居，决定空气传播慢性感染如结核的暴露。"
+  },
+  "vector_exposure": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "total",
+   "description": "蚊媒暴露程度，0 表示无疟区，1 表示高度流行区无防护，决定疟疾暴露。"
+  },
+  "vitamin_c_mg": {
+   "unit": "mg",
+   "value": 90.0,
+   "delivery": "total",
+   "description": "每日维生素 C 摄入量，现代成年人推荐量约 90 mg，长期低于 10 mg 会出现坏血病。"
+  },
+  "medical_era": {
+   "unit": "score",
+   "value": 1.0,
+   "delivery": "total",
+   "description": "医疗水平，1 表示现代抗菌药、补液与手术，0 表示没有有效药物与护理的古代，决定感染清除速度与病死风险。"
+  },
+  "injury_exposure": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "level",
+   "description": "外伤暴露程度，0 表示现代安全环境，1 表示战争与高危劳作，决定外伤感染暴露。"
+  },
+  "epidemic_pressure": {
+   "unit": "score",
+   "value": 0.0,
+   "delivery": "level",
+   "description": "流行病压力，0 表示无流行，1 表示鼠疫或天花大流行年，决定急性高致死流行病暴露。"
+  },
+  "iodine_ug": {
+   "unit": "ug",
+   "value": 150.0,
+   "delivery": "total",
+   "description": "每日碘摄入量，现代成年人推荐量 150 微克，长期低于约 75 微克出现碘缺乏。"
+  },
+  "thiamine_mg": {
+   "unit": "mg",
+   "value": 1.2,
+   "delivery": "total",
+   "description": "每日维生素 B1 摄入量，现代成年人推荐量男性 1.2 毫克，长期低于约 0.5 毫克出现脚气病。"
+  },
+  "appetite_feedback_gain": {
+   "unit": "ratio",
+   "value": 1.0,
+   "delivery": "total",
+   "description": "食欲反馈增益，0 表示关闭反馈，摄入严格等于计划，1 表示完整反馈。"
+  },
+  "dietary_restraint": {
+   "unit": "score",
+   "value": 0.5,
+   "delivery": "total",
+   "description": "饮食克制程度，0 表示完全随食欲进食，1 表示严格遵守计划摄入。"
+  },
+  "food_intake": {
+   "unit": "share of a normal day's need",
+   "value": 1,
+   "delivery": "total",
+   "description": "Food eaten in the day, 1 a normal day. What a game or a surroundings file writes."
+  }
+ },
+ "outputs": {
+  "fatigue": {
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Fatigue as a readout, 0 none to 1 the extreme."
+  },
+  "infection_burden": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Maximum burden from modeled infections and wounds."
+  },
+  "hydration_deficit": {
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Shortage of body water as a readout."
+  },
+  "energy_deficit": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Normalized energy deficit used by the game."
+  },
+  "injury_burden": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Wound burden used by the game."
+  },
+  "mobility_loss": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Loss of mobility derived from muscle strength."
+  },
+  "psychological_strain": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Normalized psychological strain derived from sympathetic tone."
+  },
+  "oxygen_deficit": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Oxygen deficit derived from oxygen saturation."
+  },
+  "nutrient_deficit": {
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Deficit derived from the lowest modeled vitamin stores."
+  }
+ },
+ "plans": [
+  "default"
+ ],
+ "people": [],
+ "signature": "a9dd1d82f9d57f84",
+ "parity": {
+  "relative": 1e-06,
+  "absolute": 1e-09
+ },
+ "versions": {
+  "package": "lm-sim",
+  "runtime": "0.2.0",
+  "contract": 2
+ },
+ "sources": [
+  {
+   "path": "games/past_yet/traveler_stay",
+   "sha256": "eaa5b6cc2b4dbb1c4ae8e754a3150b91ba5b2f40928d93f2641662d4c67444cc"
+  },
+  {
+   "path": "references/medical/physiology/human_body/lifestyle_inputs_2026",
+   "sha256": "9f1af3bb81cbe75b266dd85b70bfcd6ac3522c89baab5b543436f03d14eea749"
+  },
+  {
+   "path": "references/medical/physiology/human_body/nervous_sleep_stress_2026",
+   "sha256": "4ae82b95ca4857617882e2cbbea38f527869e959a873ba3dc269ae1560a4d798"
+  },
+  {
+   "path": "references/medical/physiology/human_body/digestive_gut_2026",
+   "sha256": "835ec7e28beb60a888a198f75e890a54bb8f675f62fe3d5b1da7f6aa3d9db4b8"
+  },
+  {
+   "path": "references/medical/physiology/human_body/neuroendocrine_axes_2026",
+   "sha256": "043130eb7dc1a98f9c154df585fa987209542e68a2e8deb18f3a6ea2a42f5a78"
+  },
+  {
+   "path": "references/medical/physiology/human_body/glucose_insulin_2026",
+   "sha256": "21d91a3a31197ec0ea6aa5e1dc647a1f01d9e9ddc617defb3a9f0b6c2b41d971"
+  },
+  {
+   "path": "references/medical/physiology/human_body/hepatic_metabolism_2026",
+   "sha256": "22dc72162ef84d16967b15a2557a9d70e601cf9c55380e4411e1f965e9cef52a"
+  },
+  {
+   "path": "references/medical/physiology/human_body/lipid_profile_2026",
+   "sha256": "c79fcca8c73e96369575bbfed5baf3bb55e197f191e93136a127daa08d34f501"
+  },
+  {
+   "path": "references/medical/physiology/human_body/cardiovascular_2026",
+   "sha256": "fd0aa54fe66075a3984dc21c77ebc3bc62b0c7d89f00fc406d8fafb4135fd0b5"
+  },
+  {
+   "path": "references/medical/physiology/human_body/immune_inflammation_2026",
+   "sha256": "38330722edcee8613ce033e450c9dce9c255c4d12d0d8b36f81de9c8ad92dff5"
+  },
+  {
+   "path": "references/medical/physiology/human_body/hematology_iron_2026",
+   "sha256": "0304a004b844814ad23c7d85fb5c6ba57399c75cd40d082f07224c9e60527fde"
+  },
+  {
+   "path": "references/medical/physiology/human_body/aging_health_summary_2026",
+   "sha256": "a6528c04339409eac392fe6eb99789a367339846314403b9b2775424ad0ebde7"
+  },
+  {
+   "path": "references/medical/physiology/human_body/appetite_intake_regulation_2026",
+   "sha256": "37dffe938bdc61a156f2bba7e015bb6f6b9634a0fb0c476b945a96906ca46b65"
+  },
+  {
+   "path": "references/medical/physiology/human_body/infectious_nutritional_disease_2026",
+   "sha256": "6ded7dfc2eba5caec06a8cbf5729a956afa7ef3f8ad94872a0e8f0ad1be3933b"
+  },
+  {
+   "path": "references/medical/physiology/human_body/renal_fluid_2026",
+   "sha256": "653d548f93f1ab202ccda1bac762f4d13f1214a775a15eb1c5feabaf092d49a5"
+  },
+  {
+   "path": "references/medical/physiology/human_body/body_composition_energy_2026",
+   "sha256": "f7c9f4f5aefd205af901252b83e041cdadd7326e81c856032401cd54cbaf9a8d"
+  },
+  {
+   "path": "references/medical/physiology/human_body/musculoskeletal_2026",
+   "sha256": "a61d8d9040a24659c065be2eee84a773aa9c19d05f943182ab7aa8841b2fa069"
+  },
+  {
+   "path": "references/medical/physiology/human_body/respiratory_2026",
+   "sha256": "537692fc76695f984bc2c731981d7e6783d82151acf61b6e68ca1b2fd2a3929c"
+  },
+  {
+   "path": "systems/traveler_stay",
+   "sha256": "9870c62dada35d6a3ac394d855791ab1185084f0284eda89d0b7747e0268088e"
+  }
+ ],
+ "built_at": "2026-12-10T10:28:56+00:00",
+ "checks": [
+  {
+   "name": "runs",
+   "result": "pass",
+   "detail": "1440 minutes on lm-sim"
+  },
+  {
+   "name": "parity",
+   "result": "pass",
+   "detail": "lm-sim against the engine over a day, 185 variables, within 1e-06"
+  }
+ ],
+ "status": "draft",
+ "digest": "204624e780e0f743e32d8eda990e72de6157d19d2374e106c47bba7e063f9f9e"
+}

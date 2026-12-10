@@ -1,0 +1,50 @@
+pack_id: traveler_stay@2
+status: draft
+checks:
+- name: runs
+  result: pass
+  detail: 1440 minutes on lm-sim
+- name: parity
+  result: pass
+  detail: lm-sim against the engine over a day, 185 variables, within 1e-06
+sources:
+- path: games/past_yet/traveler_stay
+  sha256: eaa5b6cc2b4dbb1c4ae8e754a3150b91ba5b2f40928d93f2641662d4c67444cc
+- path: references/medical/physiology/human_body/lifestyle_inputs_2026
+  sha256: 9f1af3bb81cbe75b266dd85b70bfcd6ac3522c89baab5b543436f03d14eea749
+- path: references/medical/physiology/human_body/nervous_sleep_stress_2026
+  sha256: 4ae82b95ca4857617882e2cbbea38f527869e959a873ba3dc269ae1560a4d798
+- path: references/medical/physiology/human_body/digestive_gut_2026
+  sha256: 835ec7e28beb60a888a198f75e890a54bb8f675f62fe3d5b1da7f6aa3d9db4b8
+- path: references/medical/physiology/human_body/neuroendocrine_axes_2026
+  sha256: 043130eb7dc1a98f9c154df585fa987209542e68a2e8deb18f3a6ea2a42f5a78
+- path: references/medical/physiology/human_body/glucose_insulin_2026
+  sha256: 21d91a3a31197ec0ea6aa5e1dc647a1f01d9e9ddc617defb3a9f0b6c2b41d971
+- path: references/medical/physiology/human_body/hepatic_metabolism_2026
+  sha256: 22dc72162ef84d16967b15a2557a9d70e601cf9c55380e4411e1f965e9cef52a
+- path: references/medical/physiology/human_body/lipid_profile_2026
+  sha256: c79fcca8c73e96369575bbfed5baf3bb55e197f191e93136a127daa08d34f501
+- path: references/medical/physiology/human_body/cardiovascular_2026
+  sha256: fd0aa54fe66075a3984dc21c77ebc3bc62b0c7d89f00fc406d8fafb4135fd0b5
+- path: references/medical/physiology/human_body/immune_inflammation_2026
+  sha256: 38330722edcee8613ce033e450c9dce9c255c4d12d0d8b36f81de9c8ad92dff5
+- path: references/medical/physiology/human_body/hematology_iron_2026
+  sha256: 0304a004b844814ad23c7d85fb5c6ba57399c75cd40d082f07224c9e60527fde
+- path: references/medical/physiology/human_body/aging_health_summary_2026
+  sha256: a6528c04339409eac392fe6eb99789a367339846314403b9b2775424ad0ebde7
+- path: references/medical/physiology/human_body/appetite_intake_regulation_2026
+  sha256: 37dffe938bdc61a156f2bba7e015bb6f6b9634a0fb0c476b945a96906ca46b65
+- path: references/medical/physiology/human_body/infectious_nutritional_disease_2026
+  sha256: 6ded7dfc2eba5caec06a8cbf5729a956afa7ef3f8ad94872a0e8f0ad1be3933b
+- path: references/medical/physiology/human_body/renal_fluid_2026
+  sha256: 653d548f93f1ab202ccda1bac762f4d13f1214a775a15eb1c5feabaf092d49a5
+- path: references/medical/physiology/human_body/body_composition_energy_2026
+  sha256: f7c9f4f5aefd205af901252b83e041cdadd7326e81c856032401cd54cbaf9a8d
+- path: references/medical/physiology/human_body/musculoskeletal_2026
+  sha256: a61d8d9040a24659c065be2eee84a773aa9c19d05f943182ab7aa8841b2fa069
+- path: references/medical/physiology/human_body/respiratory_2026
+  sha256: 537692fc76695f984bc2c731981d7e6783d82151acf61b6e68ca1b2fd2a3929c
+- path: systems/traveler_stay
+  sha256: 9870c62dada35d6a3ac394d855791ab1185084f0284eda89d0b7747e0268088e
+note: 'draft: made from library files that have not been reviewed; the checks say
+  only that the pack runs as the engine does.'

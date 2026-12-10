@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { loadData } from '../js/data.js';
 import { evalScene } from '../js/scene_core.js';
 import { runStay, effectiveChannels } from '../js/stay.js';
-import { LMCore } from '../vendor/lm_core/index.js';
+import { LMCore } from '../lm/runtime/sim/index.js';
 import * as sim from '../js/sim.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +18,7 @@ const staffIds = Object.keys(D.get('staff.staff'));
 const seeds = D.get('config.tools.probe_seeds');
 const errors = [];
 const err = (m) => errors.push(m);
-const core = new LMCore({ model: D.get('core_model'), bridge: D.get('core_bridge') });
+const core = new LMCore({ model: D.get('lm_model'), pack: D.get('lm_pack') });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // 1 no pressure, which means no channel and nothing written back by an earlier point: the same points as the static rule, and the readings stay at nothing

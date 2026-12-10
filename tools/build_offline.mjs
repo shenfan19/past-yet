@@ -6,9 +6,15 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lmSlotsFile = path.join(root, 'lm/slots.json');
+if (!fs.existsSync(lmSlotsFile)) throw new Error('LM Pack is not installed: export traveler_stay and Sim from LM Pack before building play.html.');
+const lmBody = JSON.parse(fs.readFileSync(lmSlotsFile, 'utf8')).slots?.body;
+if (typeof lmBody !== 'string' || !fs.existsSync(path.join(root, 'lm/packs', lmBody, 'model.json')) || !fs.existsSync(path.join(root, 'lm/packs', lmBody, 'pack.json')) || !fs.existsSync(path.join(root, 'lm/runtime/sim/index.js')) || !fs.existsSync(path.join(root, 'lm/adapter.yaml')))
+  throw new Error('LM Pack is incomplete: body data, Sim runtime, or game adapter is missing. See lm/README.md.');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const files = Object.fromEntries(walk(path.join(root, 'data')).map((f) => [rel(f), fs.readFileSync(f, 'utf8')]));
+for (const f of walk(path.join(root, 'lm'))) files[rel(f)] = fs.readFileSync(f, 'utf8');
 const musicDir = path.join(root, 'assets/music');
 const music = Object.fromEntries(fs.readdirSync(musicDir).filter((f) => f.endsWith('.mid')).map((f) => [f, fs.readFileSync(path.join(musicDir, f)).toString('base64')]));
 // esbuild is fetched by npx at a fixed version on first use and only joins the modules; the game itself has no build step

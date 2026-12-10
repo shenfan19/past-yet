@@ -36,12 +36,24 @@ export async function loadData(readText, parse, pickLang, opts = {}) {
   const readYaml = async (file) => parse(await readText(file));
   const readJson = async (file) => JSON.parse(await readText(file));
   const files = Object.fromEntries(FILES.map((id) => [id, readYaml(`data/${id}.yaml`)]));
-  const core = Promise.all([
+  const engineData = Promise.all([
     readText('data/logo.svg'),
     readJson('data/world_land.json'),
-    readJson('data/core/traveler_stay.lm.json'),
-    readJson('data/core/traveler_stay.bridge.json'),
-  ]);
+    readJson('lm/slots.json'),
+    readYaml('lm/adapter.yaml'),
+  ]).then(async ([logo, world, slotsFile, lm_adapter]) => {
+    const packId = slotsFile?.slots?.body;
+    if (typeof packId !== 'string' || !/^[A-Za-z0-9_.@-]+$/.test(packId)) {
+      throw new Error('LM Pack 未安装或 body 槽无效。请用 LM Pack 导出 traveler_stay 的 Model 包和 Sim runtime，然后解压合并到游戏根目录。');
+    }
+    const packRoot = `lm/packs/${packId}`;
+    const [lm_model, lm_pack] = await Promise.all([
+      readJson(`${packRoot}/model.json`),
+      readJson(`${packRoot}/pack.json`),
+    ]);
+    if (lm_pack.pack_id !== packId || lm_pack.kind !== 'sim') throw new Error(`LM body 包与 slots.json 不匹配：${packId}`);
+    return { logo, world, lm_model, lm_pack, lm_adapter };
+  });
   const locale = files.config.then(async ({ i18n: I }) => {
     const want = pickLang ? pickLang(I) : I.fallback;
     const lang = matchLocale(I, want) ?? I.fallback;
@@ -80,10 +92,10 @@ export async function loadData(readText, parse, pickLang, opts = {}) {
       era_raw: Object.fromEntries(entries.map(([id, source]) => [id, parse(source)])),
     };
   });
-  const [entries, [logo, world, core_model, core_bridge], { lang, texts }, eras] = await Promise.all([
-    Promise.all(FILES.map(async (id) => [id, await files[id]])), core, locale, models,
+  const [entries, lmData, { lang, texts }, eras] = await Promise.all([
+    Promise.all(FILES.map(async (id) => [id, await files[id]])), engineData, locale, models,
   ]);
-  const o = { ...Object.fromEntries(entries), ...texts, logo, world, core_model, core_bridge, ...eras };
+  const o = { ...Object.fromEntries(entries), ...texts, ...lmData, ...eras };
   // The test employees, King and V, cards with dev_only, are left out unless asked for with opts.devStaff: the game asks in the developer mode,
   // the story probe asks, and every check of the roster reads the fifty without them.
   if (!opts.devStaff) for (const id of Object.keys(o.staff.staff)) if (o.staff.staff[id].dev_only) delete o.staff.staff[id];

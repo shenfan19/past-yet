@@ -59,7 +59,9 @@ export function runStay(D, core, ev0, ctx) {
   const ev = { ...ev0, channels: effectiveChannels(D, ev0, ctx.staffId, ctx.props || [], (ctx.carried || []).filter((id) => D.get('items.' + id).scene)) };
   const B = D.get('config.body');
   const C = D.get('config.channels');
-  const hello = core.hello();
+  const adapter = D.get('lm_adapter');
+  const inputSpecs = adapter.inputs;
+  const modes = Object.fromEntries(Object.entries(inputSpecs).map(([key, spec]) => [key, { mode: spec.delivery }]));
   const id = 'traveler';
   const live = Object.keys(ev.channels).filter((k) => !C.off.includes(k));
   const felt = Object.fromEntries(live.map((c) => [c, feltShare(D, c, ctx.stats)]));
@@ -67,7 +69,15 @@ export function runStay(D, core, ev0, ctx) {
   for (const c of live) for (const [h, byLevel] of Object.entries(C.list[c].context || {})) context[h] = Math.max(context[h] || 0, byLevel[ev.channels[c]] * felt[c]);
   // the reference is the same body for the same days with no pressure at all, so the body factor counts only what the pressure added to a body that is not perfectly at rest
   const ref = 'reference';
-  core.init({ v: 1, kind: 'init', vocabulary_version: hello.vocabulary_version, subjects: [{ id, seed: ctx.seed, context }, { id: ref, seed: ctx.seed, context: {} }] });
+  const employee = D.get('staff.staff.' + ctx.staffId);
+  const overrides = {};
+  if (Number.isFinite(Number(employee.age))) overrides.age_years = Number(employee.age);
+  if (employee.gender !== undefined) overrides.sex_female = ['f', 'tf'].includes(employee.gender) ? 1 : 0;
+  const initialized = core.init({ v: 2, kind: 'init', subjects: [
+    { id, seed: ctx.seed, plan: 'default', overrides },
+    { id: ref, seed: ctx.seed, plan: 'default', overrides: { ...overrides } },
+  ] });
+  if ((initialized.warnings || []).length) throw new Error('LM traveler init: ' + initialized.warnings.join('; '));
   const scene = ev.scene ? sceneModel(D, ev) : null;
   const days = scene?.points.map((p) => p.day) || [];
   const stay = ctx.historicalDays ?? scene?.stay ?? historicalDays(D, ev.stay || D.get('config.light.stay_by_tier.' + ev.tier));
@@ -81,10 +91,25 @@ export function runStay(D, core, ev0, ctx) {
     const elapsed = day - prev;
     prev = day;
     const handles = dayHandles(D, ev, day, carry, hello.handles, felt);
-    const interval = (writes) => writes.map((h) => h.mode === 'total' ? { ...h, value: h.value * elapsed } : h);
-    const msg = core.step({ v: 1, kind: 'step', minutes: B.step_minutes * elapsed, subjects: [{ id, handles: interval(handles) }, { id: ref, handles: interval(dayHandles(D, { channels: {} }, day, {}, hello.handles)) }] });
-    const raw = msg.subjects.find((s) => s.id === id).readouts;
-    const calm = msg.subjects.find((s) => s.id === ref).readouts;
+    const writesFor = (daily, extra = {}) => [
+      ...daily.flatMap((h) => {
+        const spec = inputSpecs[h.concept];
+        return spec ? [{ var: spec.var, value: h.mode === 'total' ? h.value * elapsed : h.value, source: 'event' }] : [];
+      }),
+      ...Object.entries(extra).flatMap(([concept, value]) => {
+        const spec = inputSpecs[concept];
+        return spec ? [{ var: spec.var, value, source: 'event' }] : [];
+      }),
+    ];
+    const referenceHandles = dayHandles(D, { channels: {} }, day, {}, modes);
+    const msg = core.step({ v: 2, kind: 'step', minutes: B.step_minutes * elapsed, subjects: [
+      { id, writes: writesFor(handles, context) },
+      { id: ref, writes: writesFor(referenceHandles) },
+    ] });
+    const warnings = [...(msg.warnings || []), ...msg.subjects.flatMap((s) => s.warnings || [])];
+    if (warnings.length) throw new Error('LM traveler step: ' + warnings.join('; '));
+    const raw = msg.subjects.find((s) => s.id === id).outputs;
+    const calm = msg.subjects.find((s) => s.id === ref).outputs;
     const read = Object.fromEntries(Object.keys(raw).map((r) => [r, Math.max(0, raw[r] - calm[r])]));
     lonely += B.loneliness.per_level_day * grief * elapsed / D.get('config.travel.history_days_per_office_day');
     read.loneliness = Math.min(1, lonely);

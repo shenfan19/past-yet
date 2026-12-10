@@ -1,116 +1,60 @@
 {
  "metadata": {
   "name": "traveler_stay",
-  "version": "1.0",
-  "lm_format_version": "1.0",
-  "generated": true,
-  "source": "Composed by the game bridge from: references/medical/physiology/human_body/nervous_sleep_stress_2026 as \"\", references/medical/physiology/human_body/lifestyle_inputs_2026 as \"\", references/medical/physiology/human_body/digestive_gut_2026 as \"\", references/medical/physiology/human_body/neuroendocrine_axes_2026 as \"\", references/medical/physiology/human_body/glucose_insulin_2026 as \"\", references/medical/physiology/human_body/hepatic_metabolism_2026 as \"\", references/medical/physiology/human_body/lipid_profile_2026 as \"\", references/medical/physiology/human_body/cardiovascular_2026 as \"\", references/medical/physiology/human_body/immune_inflammation_2026 as \"\", references/medical/physiology/human_body/hematology_iron_2026 as \"\", references/medical/physiology/human_body/aging_health_summary_2026 as \"\", references/medical/physiology/human_body/appetite_intake_regulation_2026 as \"\", references/medical/physiology/human_body/infectious_nutritional_disease_2026 as \"\", references/medical/physiology/human_body/renal_fluid_2026 as \"\", references/medical/physiology/human_body/body_composition_energy_2026 as \"\", references/medical/physiology/human_body/musculoskeletal_2026 as \"\", references/medical/physiology/human_body/respiratory_2026 as \"\"",
+  "version": "2",
+  "lm_format_version": "1.1",
+  "updated": "2026-10-23",
+  "authors": [
+   {
+    "name": "Fan Shen",
+    "email": "shenfan@mail.sysu.edu.cn"
+   }
+  ],
+  "reviewed": "false - Drafted with AI assistance, not yet manually reviewed.",
   "description": {
-   "problem": "System \"traveler_stay\" composed from 17 model(s).",
-   "method": "Member models renamed with a prefix and joined by wire equations; see bridge.members and bridge.wires.",
-   "limitations": "Inherits every limitation of its members. Ratings are the lowest of the members."
+   "problem": "The travelling employee's body under the historical exposures of a Past-yet dispatch.",
+   "method": "Imports the shared traveler body system, advances in thirty-minute steps, and exposes the nine normalized readouts used by the game. The game writes daily inputs for the traveller and an unexposed reference subject, then uses their difference to update staff attributes and evacuation risk.",
+   "limitations": "Loneliness remains a game rule. Daily exposures and readout thresholds are game assumptions; historical calibration varies by era."
   },
   "ratings": {
-   "importance": "0.5 - 虚拟人体仿真的统一输入层，被全部系统组件读取，本身不含机制",
-   "variable": "0.25 - 系数方向依据文献，幅度为经验取值",
-   "equation": "0.0 - 不含方程",
-   "simulation": "0.0 - 纯输入组件，不可单独仿真",
+   "importance": "0.5 - 肺功能是吸烟与感染场景的必要终点，也是最大摄氧量的一个约束",
+   "variable": "0.5 - 年下降速率有流行病学依据，其余为经验取值",
+   "equation": "0.25 - 自建线性累积形式",
+   "simulation": "0.5 - 已在全身场景内跑通，吸烟场景方向合理",
    "optimization": "0.0 - 组件本身不含决策目标",
    "confidence": "0.25 - 方向合理但幅度未校准"
   },
-  "reviewed": "false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed. | false - Drafted with AI assistance, not yet manually reviewed."
+  "tags": [
+   "physiology",
+   "human_body",
+   "respiratory",
+   "lung_function",
+   "smoking",
+   "fev1",
+   "component"
+  ],
+  "todo": [
+   {
+    "type": "quality",
+    "issue": "吸烟额外的肺功能年下降速率取群体平均，未区分易感个体",
+    "evidence": "非吸烟每年下降 0.35 percent，每日 20 支时额外 0.7 percent，取自 Fletcher 与 Peto 自然史的量级",
+    "next": "对照 Lung Health Study 的吸烟者与戒烟者纵向下降速率，补充戒烟后的部分恢复项"
+   }
+  ],
+  "generated_by": "lm_pack"
  },
  "variables": {
-  "sleep_debt": {
-   "description": "有效睡眠债，睡眠时长低于需要量 7.5 小时时上升，有上限，睡眠充足时降为零。",
-   "value": 0.0,
-   "unit": "h",
-   "type": "state",
-   "bounds": [
-    0.0,
-    14.0
-   ],
-   "reference": "Van Dongen HPA et al. (2003) Sleep 26:117-126",
-   "locator": "TODO:LOCATE"
-  },
-  "sympathetic_tone": {
-   "description": "交感神经张力的相对水平，压力、睡眠债、高胰岛素、吸烟、发热和脱水使其升高，体能使其降低。",
-   "value": 1.0,
-   "unit": "ratio",
-   "type": "state",
-   "bounds": [
-    0.5,
-    2.5
-   ],
-   "reference": "本模型自定义的状态指数，无对应实测量"
-  },
-  "allostatic_load": {
-   "description": "稳态负荷指数，慢性积累皮质醇与交感张力的超额部分，时间常数 90 天。",
-   "value": 0.1,
-   "unit": "index",
-   "type": "state",
-   "bounds": [
-    0.0,
-    3.0
-   ],
-   "reference": "McEwen BS (1998) N Engl J Med 338:171-179",
-   "locator": "TODO:LOCATE"
-  },
-  "depressive_symptoms": {
-   "description": "抑郁症状评分，借用 PHQ 型量表 0 到 27 的量级，压力、睡眠债、炎症、能量不足和甲状腺功能低下使其升高，运动使其降低。",
-   "value": 3.0,
-   "unit": "score",
-   "type": "state",
-   "bounds": [
-    0.0,
-    27.0
-   ],
-   "reference": "Kroenke K et al. (2001) J Gen Intern Med 16:606-613，PHQ-9 量表的分值范围与严重度分档"
-  },
-  "fatigue_index": {
-   "description": "疲劳指数，0 到 1，睡眠债、抑郁、贫血、甲状腺功能低下、感染和能量不足使其升高，体能使其降低。",
-   "value": 0.15,
-   "unit": "index",
-   "type": "state",
-   "bounds": [
-    0.0,
-    1.0
-   ],
-   "reference": "本模型自定义的状态指数，无对应实测量"
-  },
-  "cognitive_performance": {
-   "description": "认知表现的相对水平，1 为参考，睡眠债、脱水、抑郁症状和贫血使其下降。",
-   "value": 1.0,
-   "unit": "ratio",
-   "type": "state",
-   "bounds": [
-    0.2,
-    1.3
-   ],
-   "reference": "Van Dongen HPA et al. (2003) Sleep 26:117-126",
-   "locator": "TODO:LOCATE"
-  },
-  "disease_fatigue": {
-   "description": "疾病直接增加的疲劳指数，默认 0。",
-   "value": 0.0,
-   "unit": "score",
-   "type": "state",
-   "bounds": [
-    0,
-    1
-   ],
-   "reference": "本模型自定义的钩子状态，默认 0，导入传染病与营养缺乏病组件后由其逐日更新"
-  },
   "energy_intake": {
-   "description": "每日食物能量摄入水平，不含酒精能量。作为日水平量按 level 方式写入。",
+   "description": "Daily food energy",
    "value": 2545.0,
    "unit": "kcal",
-   "type": "input",
+   "type": "state",
    "bounds": [
     0,
     8000
    ],
-   "reference": "由参考成年男性的维持能量平衡推出，与 body_composition_energy_2026 的能量消耗和吸收效率一致"
+   "reference": "由参考成年男性的维持能量平衡推出，与 body_composition_energy_2026 的能量消耗和吸收效率一致",
+   "set from food_intake by the equation food_in instead of a regimen": null
   },
   "carb_pct": {
    "description": "碳水化合物占食物能量的比例，与蛋白质比例之和不得超过 1，剩余部分为脂肪。",
@@ -397,6 +341,86 @@
     5
    ],
    "reference": "NIH Office of Dietary Supplements, Thiamin fact sheet，推荐量男性 1.2 毫克"
+  },
+  "sleep_debt": {
+   "description": "有效睡眠债，睡眠时长低于需要量 7.5 小时时上升，有上限，睡眠充足时降为零。",
+   "value": 0.0,
+   "unit": "h",
+   "type": "state",
+   "bounds": [
+    0.0,
+    14.0
+   ],
+   "reference": "Van Dongen HPA et al. (2003) Sleep 26:117-126",
+   "locator": "TODO:LOCATE"
+  },
+  "sympathetic_tone": {
+   "description": "交感神经张力的相对水平，压力、睡眠债、高胰岛素、吸烟、发热和脱水使其升高，体能使其降低。",
+   "value": 1.0,
+   "unit": "ratio",
+   "type": "state",
+   "bounds": [
+    0.5,
+    2.5
+   ],
+   "reference": "本模型自定义的状态指数，无对应实测量"
+  },
+  "allostatic_load": {
+   "description": "稳态负荷指数，慢性积累皮质醇与交感张力的超额部分，时间常数 90 天。",
+   "value": 0.1,
+   "unit": "index",
+   "type": "state",
+   "bounds": [
+    0.0,
+    3.0
+   ],
+   "reference": "McEwen BS (1998) N Engl J Med 338:171-179",
+   "locator": "TODO:LOCATE"
+  },
+  "depressive_symptoms": {
+   "description": "抑郁症状评分，借用 PHQ 型量表 0 到 27 的量级，压力、睡眠债、炎症、能量不足和甲状腺功能低下使其升高，运动使其降低。",
+   "value": 3.0,
+   "unit": "score",
+   "type": "state",
+   "bounds": [
+    0.0,
+    27.0
+   ],
+   "reference": "Kroenke K et al. (2001) J Gen Intern Med 16:606-613，PHQ-9 量表的分值范围与严重度分档"
+  },
+  "fatigue_index": {
+   "description": "疲劳指数，0 到 1，睡眠债、抑郁、贫血、甲状腺功能低下、感染和能量不足使其升高，体能使其降低。",
+   "value": 0.15,
+   "unit": "index",
+   "type": "state",
+   "bounds": [
+    0.0,
+    1.0
+   ],
+   "reference": "本模型自定义的状态指数，无对应实测量"
+  },
+  "cognitive_performance": {
+   "description": "认知表现的相对水平，1 为参考，睡眠债、脱水、抑郁症状和贫血使其下降。",
+   "value": 1.0,
+   "unit": "ratio",
+   "type": "state",
+   "bounds": [
+    0.2,
+    1.3
+   ],
+   "reference": "Van Dongen HPA et al. (2003) Sleep 26:117-126",
+   "locator": "TODO:LOCATE"
+  },
+  "disease_fatigue": {
+   "description": "疾病直接增加的疲劳指数，默认 0。",
+   "value": 0.0,
+   "unit": "score",
+   "type": "state",
+   "bounds": [
+    0,
+    1
+   ],
+   "reference": "本模型自定义的钩子状态，默认 0，导入传染病与营养缺乏病组件后由其逐日更新"
   },
   "intake_shift_kcal": {
    "description": "实际摄入相对计划摄入的偏移量，默认 0，即摄入等于输入。导入食欲与摄入调节组件后由其逐日更新，正值表示比计划多吃。",
@@ -2297,43 +2321,144 @@
     40.0
    ],
    "reference": "Hall JE, Hall ME (2020) Guyton and Hall Textbook of Medical Physiology, 14th ed, Elsevier，正常范围内取值"
+  },
+  "food_intake": {
+   "type": "input",
+   "value": 1,
+   "unit": "share of a normal day's need",
+   "description": "Food eaten in the day, 1 a normal day. What a game or a surroundings file writes."
+  },
+  "kcal_per_day_need": {
+   "type": "parameter",
+   "value": 2545,
+   "unit": "kcal"
+  },
+  "fatigue": {
+   "type": "state",
+   "value": 0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Fatigue as a readout, 0 none to 1 the extreme."
+  },
+  "hydration_deficit": {
+   "type": "state",
+   "value": 0,
+   "unit": "dimensionless",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Shortage of body water as a readout."
+  },
+  "infection_burden": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Maximum burden from modeled infections and wounds."
+  },
+  "energy_deficit": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Normalized energy deficit used by the game."
+  },
+  "injury_burden": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Wound burden used by the game."
+  },
+  "mobility_loss": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Loss of mobility derived from muscle strength."
+  },
+  "psychological_strain": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Normalized psychological strain derived from sympathetic tone."
+  },
+  "oxygen_deficit": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Oxygen deficit derived from oxygen saturation."
+  },
+  "nutrient_deficit": {
+   "type": "state",
+   "value": 0,
+   "unit": "fraction",
+   "bounds": [
+    0,
+    1
+   ],
+   "description": "Deficit derived from the lowest modeled vitamin stores."
   }
  },
  "equations": {
   "sleep_debt_dynamics": {
    "description": "睡眠债向由睡眠时长缺口决定的目标松弛，目标为每小时缺口计 3 小时，上限 12，时间常数 4 天。",
+   "priority": 20,
    "step_unit": "day",
    "reference": "Van Dongen HPA et al. (2003) Sleep 26:117-126",
-   "priority": 20.0,
    "dynamics": {
     "sleep_debt": "sleep_debt + (max(0.0, min(12.0, 3.0 * (7.5 - sleep_hours))) - sleep_debt) * (1.0 - exp(-step / 4.0))"
    }
   },
   "autonomic_and_allostatic": {
    "description": "交感张力向目标松弛，时间常数 5 天，稳态负荷向皮质醇与交感张力超额部分决定的目标松弛，时间常数 90 天。",
+   "priority": 19,
    "step_unit": "day",
    "reference": "McEwen BS (1998) N Engl J Med 338:171-179",
-   "priority": 19.0,
    "dynamics": {
     "sympathetic_tone": "sympathetic_tone + (max(0.5, min(2.5, 1.0 + 0.9 * (stress_load - 0.3) + 0.04 * sleep_debt + 0.01 * min(40.0, fasting_insulin - 8.0) + 0.02 * min(30.0, smoking_cigs) + 0.13 * fever_c + 0.5 * max(0.0, 1.0 - hydration_index) - 0.004 * (vo2max_rel - vo2_ref))) - sympathetic_tone) * (1.0 - exp(-step / 5.0))",
-    "allostatic_load": "allostatic_load + (max(0.0, min(3.0, 0.1 + 0.5 * max(0.0, cortisol - 1.0 + 0.5 * (sympathetic_tone - 1.0)))) - allostatic_load) * (1.0 - exp(-step / 90.0))"
+    "allostatic_load": "allostatic_load + (max(0.0, min(3.0, 0.10 + 0.5 * max(0.0, (cortisol - 1.0) + 0.5 * (sympathetic_tone - 1.0)))) - allostatic_load) * (1.0 - exp(-step / 90.0))"
    }
   },
   "mood_fatigue_cognition": {
    "description": "抑郁症状评分向目标松弛，时间常数 30 天。疲劳指数向目标松弛，时间常数 3 天。认知表现由当前状态直接算出。",
+   "priority": 18,
    "step_unit": "day",
    "reference": "Pilcher JJ, Huffcutt AI (1996) Sleep 19:318-326；Dantzer R et al. (2008) Nat Rev Neurosci 9:46-56，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 18.0,
    "dynamics": {
     "depressive_symptoms": "depressive_symptoms + (max(0.0, min(27.0, 3.0 + 6.0 * (stress_load - 0.3) + 0.5 * sleep_debt + 1.2 * log(max(0.1, crp)) - 0.04 * (aerobic_min - 20.0) + 4.0 * min(1.0, max(0.0, -energy_balance_ma) / 1500.0) + 6.0 * max(0.0, 1.0 - t3_level) + 3.0 * (allostatic_load - 0.1))) - depressive_symptoms) * (1.0 - exp(-step / 30.0))",
     "fatigue_index": "fatigue_index + (max(0.0, min(1.0, 0.15 + 0.03 * sleep_debt + 0.012 * (depressive_symptoms - 3.0) + 0.04 * (hb_ref - hemoglobin) + 0.15 * (1.0 - t3_level) + 0.3 * min(1.0, infection_load) + disease_fatigue + 0.1 * min(1.0, max(0.0, -energy_balance_ma) / 1500.0) - 0.004 * (vo2max_rel - vo2_ref))) - fatigue_index) * (1.0 - exp(-step / 3.0))",
-    "cognitive_performance": "max(0.2, min(1.3, 1.0 - 0.02 * sleep_debt - 0.1 * max(0.0, 1.0 - hydration_index) / 0.3 - 0.012 * (depressive_symptoms - 3.0) - 0.03 * (hb_ref - hemoglobin) + 0.05 * (min(1.0, aerobic_min / 40.0) - 0.5)))"
+    "cognitive_performance": "max(0.2, min(1.3, 1.0 - 0.02 * sleep_debt - 0.10 * max(0.0, 1.0 - hydration_index) / 0.3 - 0.012 * (depressive_symptoms - 3.0) - 0.03 * (hb_ref - hemoglobin) + 0.05 * (min(1.0, aerobic_min / 40.0) - 0.5)))"
    }
   },
   "intake_resolution": {
    "description": "计划摄入加偏移量得到有效摄入，计划饮食质量加偏移得到有效饮食质量。未导入调节组件时两个偏移都为 0，有效值等于输入。",
+   "priority": 102,
    "reference": "本模型的结构性定义，无对应实测量",
-   "priority": 102.0,
    "dynamics": {
     "energy_intake_eff": "max(0.0, energy_intake + intake_shift_kcal)",
     "diet_quality_eff": "max(0.0, min(1.0, diet_quality + diet_quality_shift))"
@@ -2341,16 +2466,16 @@
   },
   "malab_resolution": {
    "description": "输入的吸收不良程度加传染病与寄生虫引起的部分得到有效吸收不良程度。未导入疾病组件时 disease_malab 为 0，有效值等于输入。",
+   "priority": 103,
    "reference": "本模型的结构性定义，无对应实测量",
-   "priority": 103.0,
    "dynamics": {
     "malab_eff": "min(1.0, malabsorption_severity + disease_malab)"
    }
   },
   "nutrient_flows": {
    "description": "把能量摄入和宏量营养素比例换算成每日克数。",
+   "priority": 100,
    "reference": "Atwater 系数",
-   "priority": 100.0,
    "dynamics": {
     "carb_g": "energy_intake_eff * carb_pct / 4.0",
     "protein_g": "energy_intake_eff * protein_pct / 4.0",
@@ -2360,10 +2485,10 @@
   },
   "gut_absorption": {
    "description": "吸收效率取决于纤维、吸收不良严重度和感染腹泻，吸收量为摄入量乘以效率。",
+   "priority": 95,
    "reference": "TODO:SOURCE",
-   "priority": 95.0,
    "dynamics": {
-    "gut_absorption_efficiency": "max(0.3, min(0.99, 0.975 - 0.0006 * fiber_g - 0.3 * malab_eff - 0.04 * min(1.0, infection_load)))",
+    "gut_absorption_efficiency": "max(0.3, min(0.99, 0.975 - 0.0006 * fiber_g - 0.30 * malab_eff - 0.04 * min(1.0, infection_load)))",
     "absorbed_energy": "energy_intake_eff * gut_absorption_efficiency + 7.0 * alcohol_g * 0.8",
     "absorbed_carb_g": "carb_g * min(0.995, gut_absorption_efficiency + 0.02)",
     "absorbed_protein_g": "protein_g * gut_absorption_efficiency"
@@ -2371,46 +2496,46 @@
   },
   "gut_microbiome_dynamics": {
    "description": "菌群多样性向由饮食质量、纤维、运动、酒精、压力、感染和吸收不良决定的目标松弛，时间常数 21 天。",
+   "priority": 90,
    "step_unit": "day",
    "reference": "David LA et al. (2014) Nature 505:559-563，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 90.0,
    "dynamics": {
-    "gut_microbiome_diversity": "gut_microbiome_diversity + (0.7 + 0.3 * (diet_quality_eff - 0.6) + 0.3 * (min(1.0, fiber_g / 35.0) - 0.714) + 0.08 * (min(1.0, aerobic_min / 40.0) - 0.5) - 0.15 * (min(1.0, alcohol_g / 40.0) - 0.125) - 0.1 * (stress_load - 0.3) - 0.15 * malab_eff - 0.1 * min(1.0, infection_load) - gut_microbiome_diversity) * (1.0 - exp(-step / 21.0))"
+    "gut_microbiome_diversity": "gut_microbiome_diversity + (0.70 + 0.30 * (diet_quality_eff - 0.6) + 0.30 * (min(1.0, fiber_g / 35.0) - 0.714) + 0.08 * (min(1.0, aerobic_min / 40.0) - 0.5) - 0.15 * (min(1.0, alcohol_g / 40.0) - 0.125) - 0.10 * (stress_load - 0.3) - 0.15 * malab_eff - 0.10 * min(1.0, infection_load) - gut_microbiome_diversity) * (1.0 - exp(-step / 21.0))"
    }
   },
   "gut_barrier_dynamics": {
    "description": "肠屏障完整性向目标松弛，时间常数 12 天，酒精、高脂、压力、菌群失调、吸收不良和全身炎症使目标下降。",
+   "priority": 89,
    "step_unit": "day",
    "reference": "Bischoff SC et al. (2014) BMC Gastroenterol 14:189，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 89.0,
    "dynamics": {
-    "gut_barrier_integrity": "gut_barrier_integrity + (max(0.3, min(0.98, 0.92 - 0.2 * (min(1.0, alcohol_g / 60.0) - 0.083) - 0.25 * (0.7 - gut_microbiome_diversity) - 0.1 * (stress_load - 0.3) - 0.3 * max(0.0, fat_pct - 0.35) - 0.3 * malab_eff - 0.004 * min(50.0, crp - 1.0))) - gut_barrier_integrity) * (1.0 - exp(-step / 12.0))"
+    "gut_barrier_integrity": "gut_barrier_integrity + (max(0.3, min(0.98, 0.92 - 0.20 * (min(1.0, alcohol_g / 60.0) - 0.083) - 0.25 * (0.70 - gut_microbiome_diversity) - 0.10 * (stress_load - 0.3) - 0.30 * max(0.0, fat_pct - 0.35) - 0.30 * malab_eff - 0.004 * min(50.0, crp - 1.0))) - gut_barrier_integrity) * (1.0 - exp(-step / 12.0))"
    }
   },
   "gut_derived_indices": {
    "description": "内毒素指数、短链脂肪酸指数和转运时间由当前屏障、菌群和输入直接算出。",
+   "priority": 88,
    "reference": "本模型自定义的指数构造，无对应实测量",
-   "priority": 88.0,
    "dynamics": {
     "endotoxemia_index": "1.0 + 10.0 * max(0.0, 0.92 - gut_barrier_integrity)",
-    "scfa_index": "gut_microbiome_diversity / 0.7 * min(1.6, fiber_g / 25.0)",
+    "scfa_index": "(gut_microbiome_diversity / 0.70) * min(1.6, fiber_g / 25.0)",
     "gi_transit_time_h": "33.0 - 0.5 * (fiber_g - 25.0) - 5.0 * (min(1.2, water_l / 2.4) - 1.0) - 0.05 * (aerobic_min - 20.0) + 8.0 * (stress_load - 0.3)"
    }
   },
   "energy_signal_smoothing": {
    "description": "能量平衡的十天滑动平均，作为各激素共同的能量状态信号。",
+   "priority": 66,
    "step_unit": "day",
    "reference": "本模型的指数平滑构造，时间常数为设定值",
-   "priority": 66.0,
    "dynamics": {
     "energy_balance_ma": "energy_balance_ma + (energy_balance - energy_balance_ma) * (1.0 - exp(-step / 10.0))"
    }
   },
   "thyroid_axis": {
    "description": "三碘甲状腺原氨酸向由能量状态、感染和甲状腺功能低下决定的目标松弛，时间常数 2 天，能量信号取 0.3 倍十日均值加 0.7 倍当日值，脂肪量低于 7 kg 时目标进一步下降，并据此更新代谢因子和适应性产热。",
+   "priority": 65,
    "step_unit": "day",
    "reference": "Rosenbaum M, Leibel RL (2010) Int J Obes 34:S47-S55",
-   "priority": 65.0,
    "dynamics": {
     "t3_level": "t3_level + (max(0.15, (1.0 + 0.00025 * min(0.0, 0.3 * energy_balance_ma + 0.7 * energy_balance) - 0.15 * min(1.0, infection_load)) * (1.0 - 0.75 * min(1.0, hypothyroid_severity + disease_hypothyroid)) * (1.0 - 0.7 * max(0.0, 1.0 - fat_mass / 7.0))) - t3_level) * (1.0 - exp(-step / 2.0))",
     "thyroid_metabolic_factor": "0.55 + 0.45 * t3_level",
@@ -2419,26 +2544,26 @@
   },
   "neat_regulation": {
    "description": "非运动活动乘数随十天平均能量平衡和疲劳变化。",
+   "priority": 64,
    "reference": "Levine JA et al. (1999) Science 283:212-214",
-   "priority": 64.0,
    "dynamics": {
     "neat_factor": "max(0.55, min(1.6, 1.0 + 0.00035 * energy_balance_ma - 0.25 * (fatigue_index - 0.15)))"
    }
   },
   "adrenal_cortisol_axis": {
    "description": "皮质醇向由压力、睡眠债、能量不足、感染、肥胖和酒精决定的目标松弛，时间常数 5 天。",
+   "priority": 63,
    "step_unit": "day",
    "reference": "McEwen BS (1998) N Engl J Med 338:171-179",
-   "priority": 63.0,
    "dynamics": {
     "cortisol": "cortisol + (max(0.4, min(4.0, 1.0 + 1.2 * max(0.0, 1.0 - fat_mass / 7.0) + 0.8 * (stress_load - 0.3) + 0.04 * sleep_debt + 0.25 * min(1.0, max(0.0, -energy_balance_ma) / 1000.0) + 0.6 * min(1.0, infection_load) + 0.004 * (fat_mass - fat_ref) + 0.004 * (alcohol_g - 5.0))) - cortisol) * (1.0 - exp(-step / 5.0))"
    }
   },
   "adipokine_appetite_axis": {
    "description": "瘦素和胃饥饿素向目标松弛，时间常数均为 3 天，饥饿驱动指数由两者综合。",
+   "priority": 62,
    "step_unit": "day",
    "reference": "Considine RV et al. (1996) N Engl J Med 334:292-295; Cummings DE et al. (2002) N Engl J Med 346:1623-1630",
-   "priority": 62.0,
    "dynamics": {
     "leptin": "leptin + (0.47 * (1.0 + 0.9 * sex_female) * fat_mass * exp(0.0006 * min(0.0, energy_balance_ma)) * (1.0 + 0.00015 * max(0.0, energy_balance_ma)) - leptin) * (1.0 - exp(-step / 3.0))",
     "ghrelin": "ghrelin + (max(0.3, min(3.0, 1.0 + 0.0004 * max(0.0, -energy_balance_ma) - 0.01 * (fat_mass - fat_ref) + 0.03 * sleep_debt)) - ghrelin) * (1.0 - exp(-step / 3.0))",
@@ -2447,165 +2572,165 @@
   },
   "anabolic_hormones": {
    "description": "睾酮和胰岛素样生长因子向目标松弛，时间常数分别为 20 天和 10 天。",
+   "priority": 61,
    "step_unit": "day",
    "reference": "Dandona P, Dhindsa S (2011) J Clin Endocrinol Metab 96:2643-2651",
-   "priority": 61.0,
    "dynamics": {
-    "testosterone": "testosterone + (max(0.15, min(1.3, 1.0 - 0.012 * (fat_mass - fat_ref) - 0.35 * min(1.0, max(0.0, -energy_balance_ma) / 1500.0) - 0.1 * (cortisol - 1.0) - 0.6 * max(0.0, 1.0 - fat_mass / 7.0) - 0.01 * (age_years - 35.0) + 0.03 * (sleep_hours - 7.5) + 0.05 * (min(1.5, resistance_min / 30.0) - 0.167))) - testosterone) * (1.0 - exp(-step / 20.0))",
+    "testosterone": "testosterone + (max(0.15, min(1.3, 1.0 - 0.012 * (fat_mass - fat_ref) - 0.35 * min(1.0, max(0.0, -energy_balance_ma) / 1500.0) - 0.10 * (cortisol - 1.0) - 0.6 * max(0.0, 1.0 - fat_mass / 7.0) - 0.010 * (age_years - 35.0) + 0.03 * (sleep_hours - 7.5) + 0.05 * (min(1.5, resistance_min / 30.0) - 0.167))) - testosterone) * (1.0 - exp(-step / 20.0))",
     "igf1": "igf1 + (max(0.3, min(1.6, 1.0 + 0.25 * (min(1.6, protein_g_per_kg) - 1.4) + 0.0002 * min(0.0, energy_balance_ma) + 0.05 * (sleep_hours - 7.5) - 0.008 * (age_years - 35.0))) - igf1) * (1.0 - exp(-step / 10.0))"
    }
   },
   "exercise_memory": {
    "description": "近期运动量的指数平滑，时间常数 1.5 天。",
+   "priority": 60,
    "step_unit": "day",
    "reference": "本模型的指数平滑构造，时间常数为设定值",
-   "priority": 60.0,
    "dynamics": {
     "exercise_recent": "exercise_recent + ((aerobic_min + 0.5 * resistance_min) / 30.0 - exercise_recent) * (1.0 - exp(-step / 1.5))"
    }
   },
   "insulin_sensitivity_dynamics": {
    "description": "胰岛素敏感性向目标松弛，时间常数 10 天。目标为参考值乘偏离项的指数，内脏脂肪、肝脂肪、炎症、睡眠债、皮质醇、年龄、高血糖降低敏感性，体能和近期运动提高敏感性。",
+   "priority": 59,
    "step_unit": "day",
    "reference": "Kahn SE et al. (2006) Nature 444:840-846；Richter EA, Hargreaves M (2013) Physiol Rev 93:993-1017，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 59.0,
    "dynamics": {
-    "insulin_sensitivity": "insulin_sensitivity + (max(0.1, min(1.8, exp(-0.08 * min(8.0, visceral_fat_kg - visc_ref) - 0.025 * min(25.0, liver_fat - 4.0) - 0.1 * log(max(0.1, crp)) + 0.006 * (vo2max_rel - vo2_ref) - 0.02 * sleep_debt - 0.15 * (cortisol - 1.0) - 0.004 * (age_years - 35.0) - 0.0015 * min(150.0, max(0.0, fasting_glucose - 100.0)) + 0.15 * (exercise_recent - 0.75)))) - insulin_sensitivity) * (1.0 - exp(-step / 10.0))"
+    "insulin_sensitivity": "insulin_sensitivity + (max(0.1, min(1.8, exp(-0.08 * min(8.0, visceral_fat_kg - visc_ref) - 0.025 * min(25.0, liver_fat - 4.0) - 0.10 * log(max(0.1, crp)) + 0.006 * (vo2max_rel - vo2_ref) - 0.02 * sleep_debt - 0.15 * (cortisol - 1.0) - 0.004 * (age_years - 35.0) - 0.0015 * min(150.0, max(0.0, fasting_glucose - 100.0)) + 0.15 * (exercise_recent - 0.75)))) - insulin_sensitivity) * (1.0 - exp(-step / 10.0))"
    }
   },
   "beta_cell_dynamics": {
    "description": "β 细胞功能受糖毒性和脂毒性侵蚀，血糖不超过 115 mg/dL 时按较快速率向 1 恢复，高于该值时恢复速率降低。",
+   "priority": 58,
    "step_unit": "day",
    "reference": "Topp B et al. (2000) J Theor Biol 206:605-619",
-   "priority": 58.0,
    "dynamics": {
-    "beta_cell_function": "beta_cell_function + (-beta_cell_function * (0.0002 * max(0.0, fasting_glucose - 115.0) / 50.0 + 5e-05 * max(0.0, liver_fat - 8.0) / 8.0) + (1.0 - beta_cell_function) * 0.0008 * (1.0 if fasting_glucose <= 115.0 else 0.2)) * step"
+    "beta_cell_function": "beta_cell_function + (-beta_cell_function * (0.0002 * max(0.0, fasting_glucose - 115.0) / 50.0 + 0.000050 * max(0.0, liver_fat - 8.0) / 8.0) + (1.0 - beta_cell_function) * 0.0008 * (1.0 if fasting_glucose <= 115.0 else 0.2)) * step"
    }
   },
   "glucose_insulin_steady_state": {
    "description": "空腹胰岛素与血糖在日尺度上取准稳态。所需胰岛素为参考值除以敏感性，可分泌上限为 β 细胞功能乘 4，所需量不超过上限时血糖只随代偿量轻微上升，超过上限后随不足比例饱和上升。低碳水摄入下调胰岛素，酮症、皮质醇调节血糖。",
+   "priority": 57,
    "step_unit": "day",
    "reference": "Topp B et al. (2000) J Theor Biol 206:605-619; Matthews DR et al. (1985) Diabetologia 28:412-419",
-   "priority": 57.0,
    "dynamics": {
-    "fasting_insulin": "max(0.5, min(200.0, 8.0 * min(1.0 / insulin_sensitivity, 5.0 * beta_cell_function) * (0.35 + 0.65 * min(1.3, absorbed_carb_g / 318.0))))",
-    "fasting_glucose": "fasting_glucose + (max(40.0, min(400.0, 88.0 + 4.0 * (min(1.0 / insulin_sensitivity, 5.0 * beta_cell_function) - 1.0) + 220.0 * (1.0 - exp(-max(0.0, 1.0 / insulin_sensitivity / (5.0 * beta_cell_function) - 1.0) / 1.9)) + 8.0 * (cortisol - 1.0) - 2.0 * min(3.0, ketone_bodies - 0.1) - 4.0 * max(0.0, 1.0 - absorbed_carb_g / 250.0) + 4.0 * max(0.0, absorbed_carb_g / 250.0 - 1.27))) - fasting_glucose) * (1.0 - exp(-step / 2.0))",
+    "fasting_insulin": "max(0.5, min(200.0, 8.0 * min(1.0 / insulin_sensitivity, 5.00 * beta_cell_function) * (0.35 + 0.65 * min(1.3, absorbed_carb_g / 318.0))))",
+    "fasting_glucose": "fasting_glucose + (max(40.0, min(400.0, 88.0 + 4.0 * (min(1.0 / insulin_sensitivity, 5.00 * beta_cell_function) - 1.0) + 220.0 * (1.0 - exp(-max(0.0, (1.0 / insulin_sensitivity) / (5.00 * beta_cell_function) - 1.0) / 1.9)) + 8.0 * (cortisol - 1.0) - 2.0 * min(3.0, ketone_bodies - 0.1) - 4.0 * max(0.0, 1.0 - absorbed_carb_g / 250.0) + 4.0 * max(0.0, absorbed_carb_g / 250.0 - 1.27))) - fasting_glucose) * (1.0 - exp(-step / 2.0))",
     "homa_ir": "fasting_glucose * fasting_insulin / 405.0",
-    "hba1c": "hba1c + ((1.1 * fasting_glucose + 4.0 + 46.7) / 28.7 + 0.007 * (age_years - 35.0) - hba1c) * (1.0 - exp(-step / 45.0))"
+    "hba1c": "hba1c + (((1.1 * fasting_glucose + 4.0) + 46.7) / 28.7 + 0.007 * (age_years - 35.0) - hba1c) * (1.0 - exp(-step / 45.0))"
    }
   },
   "liver_fat_dynamics": {
    "description": "肝脂肪向目标松弛，时间常数 15 天。内脏脂肪、酒精、精制饮食、胰岛素抵抗和碳水过量抬高目标，运动和热量赤字降低目标。",
+   "priority": 56,
    "step_unit": "day",
    "reference": "Petersen KF et al. (2005) Diabetes 54:603-608",
-   "priority": 56.0,
    "dynamics": {
-    "liver_fat": "liver_fat + (max(1.0, min(45.0, 4.0 + 1.1 * min(12.0, visceral_fat_kg - visc_ref) + 0.1 * (alcohol_g - 5.0) + 3.0 * (1.0 - diet_quality_eff - 0.4) + 1.0 * (min(6.0, 1.0 / insulin_sensitivity) - 1.0) + 0.005 * (absorbed_carb_g - 318.0) - 0.03 * (aerobic_min - 20.0) - 0.004 * max(0.0, -energy_balance_ma))) - liver_fat) * (1.0 - exp(-step / 15.0))"
+    "liver_fat": "liver_fat + (max(1.0, min(45.0, 4.0 + 1.1 * min(12.0, visceral_fat_kg - visc_ref) + 0.10 * (alcohol_g - 5.0) + 3.0 * ((1.0 - diet_quality_eff) - 0.4) + 1.0 * (min(6.0, 1.0 / insulin_sensitivity) - 1.0) + 0.005 * (absorbed_carb_g - 318.0) - 0.03 * (aerobic_min - 20.0) - 0.004 * max(0.0, -energy_balance_ma))) - liver_fat) * (1.0 - exp(-step / 15.0))"
    }
   },
   "liver_enzyme_and_fibrosis": {
    "description": "转氨酶随肝脂肪、酒精、纤维化和感染上升，时间常数 6 天。纤维化由肝脂肪与酒精超阈部分缓慢累积。",
+   "priority": 55,
    "step_unit": "day",
    "reference": "Chalasani N et al. (2018) Hepatology 67:328-357，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 55.0,
    "dynamics": {
     "alt": "alt + (max(8.0, min(800.0, 25.0 + 1.5 * (liver_fat - 4.0) + 0.5 * (alcohol_g - 5.0) + 25.0 * liver_fibrosis + 8.0 * min(3.0, infection_load))) - alt) * (1.0 - exp(-step / 6.0))",
-    "liver_fibrosis": "liver_fibrosis + (1e-05 * max(0.0, liver_fat - 5.5) + 3e-05 * max(0.0, alcohol_g - 30.0) / 30.0 + 3e-06 * max(0.0, crp - 3.0) - 4e-06 * liver_fibrosis) * step"
+    "liver_fibrosis": "liver_fibrosis + (0.00001 * max(0.0, liver_fat - 5.5) + 0.00003 * max(0.0, alcohol_g - 30.0) / 30.0 + 0.000003 * max(0.0, crp - 3.0) - 0.000004 * liver_fibrosis) * step"
    }
   },
   "ketogenesis": {
    "description": "酮体向由低碳水吸收和能量赤字决定的目标松弛，被高空腹胰岛素抑制，时间常数 2.5 天。",
+   "priority": 54,
    "step_unit": "day",
    "reference": "Cahill GF (2006) Annu Rev Nutr 26:1-22",
-   "priority": 54.0,
    "dynamics": {
     "ketone_bodies": "ketone_bodies + (max(0.05, min(8.0, (0.1 + 2.6 * max(0.0, 1.0 - absorbed_carb_g / 130.0) + 1.5 * max(0.0, min(2.0, -energy_balance_ma / 1000.0))) * max(0.3, min(1.5, 1.6 - 0.075 * fasting_insulin)))) - ketone_bodies) * (1.0 - exp(-step / 2.5))"
    }
   },
   "lipid_dynamics": {
    "description": "三酰甘油、低密度和高密度胆固醇向各自目标松弛，时间常数分别为 8、12、20 天，总胆固醇和非高密度胆固醇由三项直接算出。",
+   "priority": 50,
    "step_unit": "day",
    "reference": "Mensink RP et al. (2003) Am J Clin Nutr 77:1146-1155",
-   "priority": 50.0,
    "dynamics": {
-    "tg_x": "0.03 * min(20.0, liver_fat - 4.0) + 0.18 * (min(6.0, 1.0 / insulin_sensitivity) - 1.0) + 0.006 * (alcohol_g - 5.0) + 0.35 * (1.0 - diet_quality_eff - 0.4) - 0.1 * (exercise_recent - 0.75) + 0.2 * (carb_pct - 0.5)",
+    "tg_x": "0.03 * min(20.0, liver_fat - 4.0) + 0.18 * (min(6.0, 1.0 / insulin_sensitivity) - 1.0) + 0.006 * (alcohol_g - 5.0) + 0.35 * ((1.0 - diet_quality_eff) - 0.4) - 0.10 * (exercise_recent - 0.75) + 0.20 * (carb_pct - 0.5)",
     "triglycerides": "triglycerides + (max(30.0, min(1500.0, 100.0 * exp(min(tg_x, 1.2) + 0.5 * max(0.0, tg_x - 1.2)))) - triglycerides) * (1.0 - exp(-step / 8.0))",
     "ldl_c": "ldl_c + (max(30.0, min(400.0, 110.0 + 15.0 * meno + 60.0 * (fat_pct - 0.33) - 20.0 * (diet_quality_eff - 0.6) - 0.7 * (fiber_g - 25.0) + 0.9 * (fat_mass - fat_ref) + 60.0 * max(0.0, 1.0 - t3_level) + 6.0 * (cortisol - 1.0))) - ldl_c) * (1.0 - exp(-step / 12.0))",
-    "hdl_c": "hdl_c + (max(15.0, min(100.0, 50.0 + 8.0 * sex_female - 4.0 * meno + 0.1 * (aerobic_min - 20.0) - 0.8 * (visceral_fat_kg - visc_ref) - 0.03 * (triglycerides - 100.0) - min(6.0, 0.3 * smoking_cigs) + 0.15 * min(30.0, alcohol_g - 5.0))) - hdl_c) * (1.0 - exp(-step / 20.0))",
+    "hdl_c": "hdl_c + (max(15.0, min(100.0, 50.0 + 8.0 * sex_female - 4.0 * meno + 0.10 * (aerobic_min - 20.0) - 0.8 * (visceral_fat_kg - visc_ref) - 0.03 * (triglycerides - 100.0) - min(6.0, 0.3 * smoking_cigs) + 0.15 * min(30.0, alcohol_g - 5.0))) - hdl_c) * (1.0 - exp(-step / 20.0))",
     "total_cholesterol": "ldl_c + hdl_c + triglycerides / 5.0",
     "non_hdl_c": "total_cholesterol - hdl_c"
    }
   },
   "aerobic_capacity": {
    "description": "最大摄氧量目标由训练量、瘦体重、血红蛋白、肺功能、年龄、发热共同决定，训练上升时间常数 45 天，停训下降时间常数 25 天。",
+   "priority": 40,
    "step_unit": "day",
    "reference": "Bassett DR, Howley ET (2000) Med Sci Sports Exerc 32:70-84",
-   "priority": 40.0,
    "dynamics": {
-    "vo2max_target": "3.0 * (1.0 + 0.3 * (min(1.5, (aerobic_min + 0.15 * resistance_min) / 45.0) - 0.478) + 0.17 * max(0.0, min(3.0, (aerobic_min + 0.15 * resistance_min) / 45.0) - 1.5)) * (lean_mass / 57.5) ** 0.8 * (hemoglobin / hb_ref) ** 0.6 * (1.0 - 0.005 * (age_years - 35.0)) * (fev1_pct / 100.0) ** 0.3 * (1.0 - 0.05 * fever_c)",
+    "vo2max_target": "3.0 * (1.0 + 0.30 * (min(1.5, (aerobic_min + 0.15 * resistance_min) / 45.0) - 0.478) + 0.17 * max(0.0, min(3.0, (aerobic_min + 0.15 * resistance_min) / 45.0) - 1.5)) * (lean_mass / 57.5) ** 0.8 * (hemoglobin / hb_ref) ** 0.6 * (1.0 - 0.005 * (age_years - 35.0)) * (fev1_pct / 100.0) ** 0.3 * (1.0 - 0.05 * fever_c)",
     "vo2max_abs": "vo2max_abs + (vo2max_target - vo2max_abs) * (1.0 - exp(-step / (45.0 if vo2max_target > vo2max_abs else 25.0)))",
     "vo2max_rel": "vo2max_abs * 1000.0 / body_weight"
    }
   },
   "blood_pressure_dynamics": {
    "description": "收缩压向由体重、细胞外液、酒精、运动、睡眠债、交感张力、胰岛素抵抗、年龄、肾功能和吸烟决定的目标松弛，时间常数 14 天。",
+   "priority": 39,
    "step_unit": "day",
    "reference": "Sacks FM et al. (2001) N Engl J Med 344:3-10; Guyton AC (1991) Science 252:813-816",
-   "priority": 39.0,
    "dynamics": {
     "systolic_bp": "systolic_bp + (max(70.0, min(260.0, 120.0 - 6.0 * sex_female + 5.0 * meno + 0.45 * min(30.0, body_weight - wt_ref) + 5.5 * ecf_excess_l + 0.12 * (alcohol_g - 5.0) - 0.15 * (min(90.0, aerobic_min) - 20.0) + 0.4 * sleep_debt + 6.0 * (sympathetic_tone - 1.0) + 0.8 * min(6.0, homa_ir - 1.7) + 0.35 * (age_years - 35.0) + 0.15 * max(0.0, gfr_ref - gfr) + min(6.0, 0.2 * smoking_cigs))) - systolic_bp) * (1.0 - exp(-step / 14.0))",
-    "diastolic_bp": "max(40.0, 78.0 + 0.5 * (systolic_bp - 120.0 - 0.35 * (age_years - 35.0)) + 0.3 * (min(age_years, 55.0) - 35.0) - 0.35 * max(0.0, age_years - 55.0))",
+    "diastolic_bp": "max(40.0, 78.0 + 0.5 * (systolic_bp - 120.0 - 0.35 * (age_years - 35.0)) + 0.30 * (min(age_years, 55.0) - 35.0) - 0.35 * max(0.0, age_years - 55.0))",
     "mean_arterial_pressure": "diastolic_bp + (systolic_bp - diastolic_bp) / 3.0"
    }
   },
   "heart_rate_regulation": {
    "description": "静息心率向由体能、交感张力、三碘甲状腺原氨酸、发热、脱水和贫血决定的目标松弛，时间常数 5 天。",
+   "priority": 38,
    "step_unit": "day",
    "reference": "Klein I, Ojamaa K (2001) N Engl J Med 344:501-509；Karjalainen J, Viitasalo M (1986) Arch Intern Med 146:1169-1171，体温每升高 1 摄氏度静息心率平均上升 8.5 次每分，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 38.0,
    "dynamics": {
     "resting_hr": "resting_hr + (max(30.0, min(160.0, 66.0 - 0.65 * (vo2max_rel - vo2_ref) + 14.0 * (sympathetic_tone - 1.0) + 25.0 * (t3_level - 1.0) + 6.0 * fever_c + 30.0 * max(0.0, 1.0 - hydration_index) + 2.0 * (hb_ref - hemoglobin))) - resting_hr) * (1.0 - exp(-step / 5.0))"
    }
   },
   "atherosclerosis_progression": {
    "description": "动脉粥样硬化负荷以基线速率每天 0.00008 累积，乘低密度胆固醇、收缩压、吸烟、血糖和炎症的指数风险因子，并有极慢的回退，十年风险为同类因子的指数式。",
+   "priority": 37,
    "step_unit": "day",
    "reference": "D'Agostino RB et al. (2008) Circulation 117:743-753",
-   "priority": 37.0,
    "dynamics": {
-    "plaque_burden": "plaque_burden + (8e-05 * exp(0.012 * (ldl_c - 110.0) + 0.02 * (systolic_bp - 120.0) + 0.45 * min(1.0, smoking_cigs / 10.0) + 0.25 * min(4.0, max(0.0, hba1c - 5.7)) + 0.12 * log(max(0.1, crp))) - 2e-06 * plaque_burden) * step",
-    "cvd_risk_10y_pct": "max(0.1, min(100.0, 2.0 * exp(min(3.5, -1.0 * sex_female + 0.3 * meno_late + 0.017 * (systolic_bp - 120.0) + 0.0045 * (ldl_c - 110.0) - 0.02 * (hdl_c - 50.0 - 8.0 * sex_female) + 0.045 * (age_years - 35.0) + 0.55 * min(1.0, smoking_cigs / 10.0) + 0.2 * min(4.5, max(0.0, hba1c - 5.5)) + 0.12 * log(max(0.1, crp)) + 0.25 * (plaque_burden - 0.1)))))"
+    "plaque_burden": "plaque_burden + (0.00008 * exp(0.012 * (ldl_c - 110.0) + 0.02 * (systolic_bp - 120.0) + 0.45 * min(1.0, smoking_cigs / 10.0) + 0.25 * min(4.0, max(0.0, hba1c - 5.7)) + 0.12 * log(max(0.1, crp))) - 0.000002 * plaque_burden) * step",
+    "cvd_risk_10y_pct": "max(0.1, min(100.0, 2.0 * exp(min(3.5, -1.0 * sex_female + 0.30 * meno_late + 0.017 * (systolic_bp - 120.0) + 0.0045 * (ldl_c - 110.0) - 0.020 * (hdl_c - 50.0 - 8.0 * sex_female) + 0.045 * (age_years - 35.0) + 0.55 * min(1.0, smoking_cigs / 10.0) + 0.20 * min(4.5, max(0.0, hba1c - 5.5)) + 0.12 * log(max(0.1, crp)) + 0.25 * (plaque_burden - 0.10)))))"
    }
   },
   "infection_dynamics": {
    "description": "感染负荷服从带清除的逻辑斯谛方程，净增长率为 0.9 减 1.2 乘免疫能力，承载上限 10，一个步长内取方程的精确解，病原体暴露按步长内的持续源项并入同一方程，取带源项逻辑斯谛方程的一步精确解，因此对任意步长都单调稳定。",
+   "priority": 30,
    "step_unit": "day",
    "reference": "本模型自定义的逻辑斯谛感染动力学，增长率与清除系数为设定值，逻辑斯谛部分取一步精确解，病原暴露剂量在步长开头注入，剂量部分与步长有关",
-   "priority": 30.0,
    "dynamics": {
     "pathogen_dose": "pathogen_challenge + disease_pathogen",
-    "infection_growth_rate": "0.9 - 1.2 * immune_competence + 0.1 * (1.0 - medical_era)",
+    "infection_growth_rate": "0.9 - 1.2 * immune_competence + 0.10 * (1.0 - medical_era)",
     "inf_delta": "sqrt(infection_growth_rate * infection_growth_rate + 0.36 * pathogen_dose)",
     "inf_xp": "(infection_growth_rate + inf_delta) / 0.18",
     "inf_xm": "(infection_growth_rate - inf_delta) / 0.18",
-    "inf_q": "(infection_load - inf_xp) / (infection_load - inf_xm) * exp(-inf_delta * step) if pathogen_dose > 1e-09 else 0.0",
-    "infection_load": "(inf_xp - inf_q * inf_xm) / (1.0 - inf_q) if pathogen_dose > 1e-09 else infection_load * exp(infection_growth_rate * step) / (1.0 + 0.09 * infection_load * (exp(infection_growth_rate * step) - 1.0) / infection_growth_rate) if abs(infection_growth_rate) > 1e-06 else infection_load / (1.0 + 0.09 * infection_load * step)"
+    "inf_q": "((infection_load - inf_xp) / (infection_load - inf_xm)) * exp(-inf_delta * step) if pathogen_dose > 0.000000001 else 0.0",
+    "infection_load": "((inf_xp - inf_q * inf_xm) / (1.0 - inf_q)) if pathogen_dose > 0.000000001 else ((infection_load * exp(infection_growth_rate * step) / (1.0 + 0.09 * infection_load * (exp(infection_growth_rate * step) - 1.0) / infection_growth_rate) if abs(infection_growth_rate) > 0.000001 else infection_load / (1.0 + 0.09 * infection_load * step)))"
    }
   },
   "immune_competence_dynamics": {
    "description": "免疫能力向目标松弛，时间常数 7 天。睡眠债、蛋白与能量不足、皮质醇、高血糖、肥胖、年龄、酒精、吸烟和低体重降低目标，运动和饮食质量提高目标。",
+   "priority": 29,
    "step_unit": "day",
    "reference": "Besedovsky L et al. (2019) Physiol Rev 99:1325-1380，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 29.0,
    "dynamics": {
-    "immune_competence": "immune_competence + (max(0.2, min(1.4, 1.0 - 0.02 * sleep_debt - 0.1 * max(0.0, 1.0 - protein_g_per_kg) - 0.4 * max(0.0, -energy_balance_ma - 300.0) / 2000.0 - 0.25 * max(0.0, cortisol - 1.0) + 0.1 * (min(1.0, aerobic_min / 40.0) - 0.5) - 0.04 * max(0.0, fasting_glucose - 110.0) / 20.0 - 0.004 * (fat_mass - fat_ref) - 0.004 * (age_years - 35.0) - 0.004 * max(0.0, alcohol_g - 20.0) - 0.006 * min(20.0, smoking_cigs) + 0.15 * (diet_quality_eff - 0.6) - 0.5 * max(0.0, 18.5 - bmi) / 5.0)) - immune_competence) * (1.0 - exp(-step / 7.0))"
+    "immune_competence": "immune_competence + (max(0.2, min(1.4, 1.0 - 0.02 * sleep_debt - 0.10 * max(0.0, 1.0 - protein_g_per_kg) - 0.4 * max(0.0, -energy_balance_ma - 300.0) / 2000.0 - 0.25 * max(0.0, cortisol - 1.0) + 0.10 * (min(1.0, aerobic_min / 40.0) - 0.5) - 0.04 * max(0.0, fasting_glucose - 110.0) / 20.0 - 0.004 * (fat_mass - fat_ref) - 0.004 * (age_years - 35.0) - 0.004 * max(0.0, alcohol_g - 20.0) - 0.006 * min(20.0, smoking_cigs) + 0.15 * (diet_quality_eff - 0.6) - 0.5 * max(0.0, 18.5 - bmi) / 5.0)) - immune_competence) * (1.0 - exp(-step / 7.0))"
    }
   },
   "fever_and_acute_phase": {
    "description": "发热随感染负荷饱和上升，C 反应蛋白向由肥胖、内脏脂肪、内毒素、睡眠债、吸烟、胰岛素抵抗、肝脂肪和感染决定的目标松弛，时间常数 2 天。",
+   "priority": 28,
    "step_unit": "day",
    "reference": "Ridker PM (2003) Circulation 107:363-369",
-   "priority": 28.0,
    "dynamics": {
     "fever_c": "3.0 * (1.0 - exp(-0.8 * infection_load))",
     "crp_chronic_x": "0.025 * min(40.0, fat_mass - fat_ref) + 0.06 * min(10.0, visceral_fat_kg - visc_ref) + 0.18 * (endotoxemia_index - 1.0) - 0.06 * (min(1.5, scfa_index) - 1.0) - 0.008 * (vo2max_rel - vo2_ref) + 0.03 * sleep_debt + 0.02 * min(30.0, smoking_cigs) + 0.03 * min(10.0, homa_ir - 1.7) + 0.012 * min(25.0, liver_fat - 4.0)",
@@ -2614,9 +2739,9 @@
   },
   "iron_balance": {
    "description": "膳食铁与吸收分数决定吸收量，铁蛋白按吸收量减每日基础损失 1.1 毫克再减额外铁损失累积，额外铁损失按血红蛋白比例缩放，女性另计月经失铁，储存耗尽后改记累计铁亏空。",
+   "priority": 15,
    "step_unit": "day",
    "reference": "Cook JD et al. (1974) Am J Clin Nutr 27:681-687",
-   "priority": 15.0,
    "dynamics": {
     "dietary_iron_mg": "5.0 * (energy_intake_eff / 1000.0) * (0.6 + 0.8 * diet_quality_eff)",
     "iron_absorption_fraction": "max(0.02, min(0.25, 0.08 * (100.0 / ferritin) ** 0.6 / (1.0 + 0.15 * (crp - 1.0)) * (gut_absorption_efficiency / 0.96)))",
@@ -2628,9 +2753,9 @@
   },
   "hemoglobin_dynamics": {
    "description": "血红蛋白向目标松弛，时间常数 30 天。铁蛋白低于 25 时按储备比例最多降低目标 1.2 g/dL，储存耗尽后随累计铁亏空继续降低，每 174 毫克铁对应 1 g/dL，亏空项上限 7 g/dL，肾功能下降、炎症、能量不足和甲状腺功能低下也降低目标。",
+   "priority": 14,
    "step_unit": "day",
    "reference": "Camaschella C (2015) N Engl J Med 372:1832-1843；Weiss G, Goodnough LT (2005) N Engl J Med 352:1011-1023，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 14.0,
    "dynamics": {
     "hemoglobin": "hemoglobin + (max(4.0, min(19.0, hb_ref - (1.2 * max(0.0, 1.0 - ferritin / 25.0) + min(7.0, iron_deficit_mg / 174.0)) - 1.2 * max(0.0, 1.0 - gfr_effective / 45.0) - 0.35 * log(max(0.1, crp)) - 0.6 * max(0.0, -energy_balance_ma - 500.0) / 1500.0 - 0.6 * (1.0 - t3_level) - 2.5 * max(0.0, 1.0 - fat_mass / 7.0))) - hemoglobin) * (1.0 - exp(-step / 30.0))"
    }
@@ -2638,18 +2763,18 @@
   "mortality_layer": {
    "description": "全因死亡风险层。年死亡风险率等于按年龄指数上升的基础风险乘生活方式与代谢状态给出的风险比，存活概率按风险率连乘。风险比各项取自队列荟萃分析的量级，基础风险按美国男性生命表标定，女性乘 0.67。",
    "step_unit": "day",
-   "priority": 80.0,
+   "priority": 80,
    "dynamics": {
     "smoke_hist": "smoke_hist + (smoking_cigs - smoke_hist) * (1.0 - exp(-step / 3000.0))",
-    "mortality_lnhr": "0.35 * log(1.0 + 0.06 * max(0.0, 7.0 - sleep_hours)) + 1.0 * log(1.0 + 0.13 * max(0.0, sleep_hours - 7.0)) - 0.0 - 0.04 * max(-4.0, min(0.5, (vo2max_rel - vo2_ref) / 3.5)) + 0.02 * max(0.0, bmi - 25.0) + 0.07 * max(0.0, 20.0 - bmi) + 0.8 * min(1.0, smoke_hist / 10.0) + 0.006 * max(0.0, systolic_bp - 115.0) + 0.18 * max(0.0, min(9.0, hba1c) - 5.7) + 0.006 * max(0.0, alcohol_g - 25.0) + 0.06 * log(max(0.1, crp)) + 0.01 * max(0.0, 90.0 - gfr_effective) - 0.35 * (1.0 - exp(-(aerobic_min * 5.0 + resistance_min * 3.0) * 7.0 / 60.0 / 2.0) - (1.0 - exp(-13.42 / 2.0))) - 0.4 * sex_female - 0.0299",
-    "annual_hazard": "0.00115 * exp(0.0675 * (age_years - 35.0) + mortality_lnhr) + disease_hazard",
+    "mortality_lnhr": "0.3500 * log(1.0 + 0.06 * max(0.0, 7.0 - sleep_hours)) + 1.0000 * log(1.0 + 0.13 * max(0.0, sleep_hours - 7.0)) - 0.0 - 0.0400 * max(-4.0, min(0.50, (vo2max_rel - vo2_ref) / 3.5)) + 0.0200 * max(0.0, bmi - 25.0) + 0.07 * max(0.0, 20.0 - bmi) + 0.8000 * min(1.0, smoke_hist / 10.0) + 0.0060 * max(0.0, systolic_bp - 115.0) + 0.1800 * max(0.0, min(9.0, hba1c) - 5.7) + 0.0060 * max(0.0, alcohol_g - 25.0) + 0.0600 * log(max(0.1, crp)) + 0.0100 * max(0.0, 90.0 - gfr_effective) - 0.3500 * ((1.0 - exp(-(aerobic_min * 5.0 + resistance_min * 3.0) * 7.0 / 60.0 / 2.00)) - (1.0 - exp(-13.42 / 2.00))) - 0.4000 * sex_female - 0.0299",
+    "annual_hazard": "0.001150 * exp(0.06750 * (age_years - 35.0) + mortality_lnhr) + disease_hazard",
     "survival_prob": "survival_prob * exp(-annual_hazard * step / 365.25)"
    }
   },
   "sex_reference": {
    "description": "参考个体的性别相关参考值，由 sex_female 与年龄决定，供各系统读取。",
    "step_unit": "day",
-   "priority": 5.0,
+   "priority": 5,
    "dynamics": {
     "fat_ref": "17.0 + 5.0 * sex_female",
     "visc_ref": "1.9 - 0.7 * sex_female",
@@ -2664,47 +2789,47 @@
   },
   "aging_clock": {
    "description": "年龄按日历时间推进，生物学老化偏差按各风险因子决定的速率累积，速率以年每年计。",
+   "priority": 10,
    "step_unit": "day",
    "reference": "年龄按日历时间推进为定义，生物学老化偏差的累积速率为本模型设定的经验取值",
-   "priority": 10.0,
    "dynamics": {
     "age_years": "age_years + step / 365.25",
-    "biological_age_delta": "biological_age_delta + (0.2 * log(max(0.1, crp)) + 0.05 * (bmi - 24.9) + 0.9 * min(1.0, smoking_cigs / 20.0) + 0.15 * max(0.0, hba1c - 5.4) + 0.01 * (systolic_bp - 120.0) + 0.5 * (allostatic_load - 0.1) - 0.03 * (vo2max_rel - vo2_ref)) * step / 365.25"
+    "biological_age_delta": "biological_age_delta + (0.20 * log(max(0.1, crp)) + 0.05 * (bmi - 24.9) + 0.9 * min(1.0, smoking_cigs / 20.0) + 0.15 * max(0.0, hba1c - 5.4) + 0.01 * (systolic_bp - 120.0) + 0.5 * (allostatic_load - 0.1) - 0.03 * (vo2max_rel - vo2_ref)) * step / 365.25"
    }
   },
   "health_score_summary": {
    "description": "综合健康评分从 100 出发，按各系统指标超出健康范围的部分扣分。",
+   "priority": 9,
    "reference": "本模型自定义的综合评分，无对应实测量",
-   "priority": 9.0,
    "dynamics": {
     "health_score": "max(0.0, 100.0 - 2.0 * max(0.0, abs(bmi - 22.0) - 3.0) - 5.0 * max(0.0, 18.5 - bmi) - 6.0 * max(0.0, hba1c - 5.6) - 0.4 * max(0.0, systolic_bp - 120.0) - 0.08 * max(0.0, ldl_c - 100.0) - 3.0 * max(0.0, log(max(0.1, crp))) - 0.5 * max(0.0, 40.0 - vo2max_rel) - 1.0 * max(0.0, liver_fat - 5.5) - 1.0 * max(0.0, depressive_symptoms - 5.0) - 10.0 * max(0.0, fatigue_index - 0.25))"
    }
   },
   "fat_mass_setpoint_dynamics": {
    "description": "脂肪量设定点向实际脂肪量缓慢移动，脂肪量高于设定点时以 180 天时间常数上升，低于设定点时以 1500 天时间常数下降。",
+   "priority": 105,
    "step_unit": "day",
    "reference": "Polidori D et al. (2016) Obesity 24:2289-2295",
-   "priority": 105.0,
    "dynamics": {
     "fat_mass_setpoint": "fat_mass_setpoint + (fat_mass - fat_mass_setpoint) * (1.0 - exp(-step / (180.0 if fat_mass > fat_mass_setpoint else 1500.0)))"
    }
   },
   "appetite_drives": {
    "description": "稳态饥饿由胃饥饿素、瘦素缺口、设定点缺口和饱腹反馈决定，享乐性驱动由睡眠债、疲劳和压力叠加，感染使食欲下降。不受克制摄入等于平衡所需摄入乘一加稳态饥饿与感染项，再加参考摄入乘享乐性驱动，摄入偏移量的目标为反馈增益乘一减克制程度再乘该摄入与计划摄入之差。",
+   "priority": 104,
    "reference": "Cummings DE et al. (2002) N Engl J Med 346:1623-1630; Al Khatib HK et al. (2017) Eur J Clin Nutr 71:614-624",
-   "priority": 104.0,
    "dynamics": {
-    "homeostatic_hunger": "max(-0.3, min(0.8, 0.15 * (ghrelin - 1.0) + 0.15 * max(0.0, 0.47 * (1.0 + 0.9 * sex_female) * fat_mass - leptin) / 8.0 + max(-0.2, min(0.5, 0.0375 * (fat_mass_setpoint - fat_mass))) - 0.1 * min(1.0, max(0.0, energy_balance_ma) / 600.0)))",
+    "homeostatic_hunger": "max(-0.3, min(0.8, 0.15 * (ghrelin - 1.0) + 0.15 * max(0.0, 0.47 * (1.0 + 0.9 * sex_female) * fat_mass - leptin) / 8.0 + max(-0.20, min(0.5, 0.0375 * (fat_mass_setpoint - fat_mass))) - 0.10 * min(1.0, max(0.0, energy_balance_ma) / 600.0)))",
     "hedonic_eating_drive": "max(0.0, min(0.6, 0.012 * sleep_debt + 0.08 * max(0.0, fatigue_index - 0.15) + 0.12 * max(0.0, stress_load - 0.3)))",
-    "illness_anorexia": "-0.2 * min(1.0, infection_load)",
+    "illness_anorexia": "-0.20 * min(1.0, infection_load)",
     "unrestrained_intake": "max(0.0, (energy_expenditure - 5.6 * alcohol_g) / gut_absorption_efficiency * (1.0 + homeostatic_hunger + illness_anorexia) + 2545.0 * hedonic_eating_drive)",
     "intake_shift_target": "appetite_feedback_gain * (1.0 - dietary_restraint) * (unrestrained_intake - energy_intake)"
    }
   },
   "intake_shift_resolution": {
    "description": "摄入偏移量等于目标偏移并限制在合理范围，有效饮食质量偏移由享乐性驱动决定，二者随计划切换即时变化。",
+   "priority": 103,
    "reference": "本模型的结构性定义，无对应实测量",
-   "priority": 103.0,
    "dynamics": {
     "intake_shift_kcal": "max(-3000.0, min(6000.0, intake_shift_target))",
     "diet_quality_shift": "max(-0.6, -1.0 * appetite_feedback_gain * (1.0 - dietary_restraint) * hedonic_eating_drive)"
@@ -2712,11 +2837,11 @@
   },
   "burden_rates": {
    "description": "各疾病的流入率由暴露决定，清除率由免疫能力和医疗水平决定。拥挤与脂肪量低于参考使结核流入增加。",
+   "priority": 26,
    "step_unit": "day",
    "reference": "本模型自定义的流入清除平衡，方向依据 WHO 全球疾病负担与各疾病自然史，系数为设定值，未校准",
-   "priority": 26.0,
    "dynamics": {
-    "ent_a": "0.2 * (1.0 - water_safety)",
+    "ent_a": "0.20 * (1.0 - water_safety)",
     "ent_k": "0.35 * immune_competence * (1.0 + 1.5 * medical_era)",
     "tb_a": "0.0005 * crowding * (1.0 + 2.0 * max(0.0, (fat_ref - fat_mass) / fat_ref))",
     "tb_k": "0.002 * immune_competence * (1.0 + 10.0 * medical_era)",
@@ -2732,9 +2857,9 @@
   },
   "burden_dynamics": {
    "description": "四个负担指数按线性流入清除平衡推进，取一步精确解，对任意步长稳定。维生素 C 库向摄入折算的目标松弛，坏血病指数在库低于 0.2 后上升。",
+   "priority": 25,
    "step_unit": "day",
    "reference": "本模型自定义的流入清除平衡，方向依据 WHO 全球疾病负担与各疾病自然史，系数为设定值，未校准",
-   "priority": 25.0,
    "dynamics": {
     "enteric_burden": "ent_a / (ent_a + ent_k) + (enteric_burden - ent_a / (ent_a + ent_k)) * exp(-(ent_a + ent_k) * step)",
     "tb_burden": "tb_a / (tb_a + tb_k) + (tb_burden - tb_a / (tb_a + tb_k)) * exp(-(tb_a + tb_k) * step)",
@@ -2752,9 +2877,9 @@
   },
   "disease_effects": {
    "description": "疾病经预留钩子作用于吸收、能量消耗、铁损失、疲劳、病原剂量和死亡风险。死亡风险率中除坏血病外都随医疗水平下降。",
+   "priority": 24,
    "step_unit": "day",
    "reference": "本模型自定义的流入清除平衡，方向依据 WHO 全球疾病负担与各疾病自然史，系数为设定值，未校准",
-   "priority": 24.0,
    "dynamics": {
     "disease_malab": "min(0.8, 0.7 * enteric_burden + 0.15 * helminth_burden + 0.1 * tb_burden)",
     "disease_energy_kcal": "400.0 * tb_burden + 150.0 * malaria_burden + 200.0 * epidemic_burden",
@@ -2767,9 +2892,9 @@
   },
   "hydration_balance": {
    "description": "需水量随体重、运动和发热变化，水合指数向由饮水与需水量之差决定的目标松弛，时间常数 1.5 天。",
+   "priority": 45,
    "step_unit": "day",
    "reference": "Sawka MN et al. (2007) Med Sci Sports Exerc 39:377-390；EFSA Panel on Dietetic Products, Nutrition and Allergies (2010) EFSA J 8(3):1459，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 45.0,
    "dynamics": {
     "water_need_l": "0.033 * body_weight + 0.5 * (aerobic_min + 0.5 * resistance_min) / 60.0 + 0.4 * fever_c",
     "hydration_index": "hydration_index + (max(0.7, min(1.15, 1.0 + 0.35 * (water_l + 0.6 - water_need_l - 0.3) / water_need_l)) - hydration_index) * (1.0 - exp(-step / 1.5))"
@@ -2777,9 +2902,9 @@
   },
   "extracellular_fluid": {
    "description": "细胞外液潴留量向目标松弛，时间常数 3 天。钠摄入、高胰岛素、肾功能下降、皮质醇、饥饿性水肿和蛋白质不足抬高目标，蛋白不足取 21 天滑动平均，充足水合降低目标。",
+   "priority": 44,
    "step_unit": "day",
    "reference": "Guyton AC (1991) Science 252:813-816; Keys A et al. (1950) The Biology of Human Starvation",
-   "priority": 44.0,
    "dynamics": {
     "protein_ma": "protein_ma + (protein_g_per_kg - protein_ma) * (1.0 - exp(-step / 21.0))",
     "ecf_excess_l": "ecf_excess_l + (max(-2.0, min(10.0, 0.35 * (sodium_g - 3.4) + 0.02 * (fasting_insulin - 8.0) + 1.2 * max(0.0, 1.0 - gfr / 95.0) + 0.6 * (cortisol - 1.0) - 0.4 * (hydration_index - 1.0) + 1.5 * max(0.0, min(1.0, (-energy_balance_ma - 400.0) / 1000.0)) + 1.5 * max(0.0, 0.8 - protein_ma))) - ecf_excess_l) * (1.0 - exp(-step / 3.0))"
@@ -2787,9 +2912,9 @@
   },
   "glomerular_filtration": {
    "description": "肾小球滤过率的慢性储备每年基础下降 0.8 mL/min，血压超过 130 mmHg、糖化血红蛋白超过 6.5 percent、吸烟、尿酸超过 8 mg/dL 和体质指数超过 30 各自增加下降速率，有效滤过率计入脱水和感染。",
+   "priority": 43,
    "step_unit": "day",
    "reference": "Levey AS et al. (2009) Ann Intern Med 150:604-612",
-   "priority": 43.0,
    "dynamics": {
     "gfr": "gfr - (0.8 + 0.03 * min(60.0, max(0.0, systolic_bp - 130.0)) + 0.3 * min(6.0, max(0.0, hba1c - 6.5)) + 0.4 * min(1.0, smoking_cigs / 10.0) + 0.3 * max(0.0, uric_acid - 8.0) + 0.5 * max(0.0, bmi - 30.0) / 10.0) / 365.0 * step",
     "gfr_effective": "gfr * (1.0 + 0.08 * (min(2.5, protein_g_per_kg) - 1.1)) * (0.75 + 0.25 * min(1.0, hydration_index)) * (1.0 - 0.1 * min(1.0, infection_load))"
@@ -2797,9 +2922,9 @@
   },
   "renal_metabolites": {
    "description": "血肌酐向由肌肉量和有效滤过率决定的目标松弛，时间常数 4 天。尿酸向由体质指数、酒精、酮体、三酰甘油、肾功能和饮食质量决定的目标松弛，时间常数 10 天。",
+   "priority": 42,
    "step_unit": "day",
    "reference": "Baxmann AC et al. (2008) Clin J Am Soc Nephrol 3:348-354；Choi HK et al. (2004) Lancet 363:1277-1281，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 42.0,
    "dynamics": {
     "serum_creatinine": "serum_creatinine + (max(0.3, min(20.0, 0.95 * (1.0 - 0.2 * sex_female) * (muscle_mass / musc_ref) * (gfr_ref / gfr_effective))) - serum_creatinine) * (1.0 - exp(-step / 4.0))",
     "uric_acid": "uric_acid + (max(2.0, min(14.0, 5.5 - 1.0 * sex_female + 0.7 * meno + 0.25 * (bmi - 24.9) + 0.03 * (alcohol_g - 5.0) + 0.6 * max(0.0, ketone_bodies - 0.5) + 0.005 * (triglycerides - 100.0) + 2.5 * (gfr_ref / gfr_effective - 1.0) - 0.4 * (diet_quality_eff - 0.6))) - uric_acid) * (1.0 - exp(-step / 10.0))"
@@ -2807,9 +2932,9 @@
   },
   "glycogen_dynamics": {
    "description": "糖原池按碳水吸收量松弛，目标值随碳水摄入饱和上升，运动使目标下降，时间常数 2.5 天。",
+   "priority": 85,
    "step_unit": "day",
    "reference": "Hall KD (2010) Am J Physiol Endocrinol Metab 298:E449-E466",
-   "priority": 85.0,
    "dynamics": {
     "glycogen_delta_kg": "(0.08 + 0.55 * (1.0 - exp(-absorbed_carb_g / 220.0)) - 0.05 * (min(1.0, aerobic_min / 60.0) - 0.33) - glycogen_kg) * (1.0 - exp(-step / 2.5))",
     "glycogen_kg": "glycogen_kg + glycogen_delta_kg"
@@ -2817,8 +2942,8 @@
   },
   "energy_expenditure_components": {
    "description": "静息代谢、非运动活动、运动和食物热效应各自计算。",
+   "priority": 80,
    "reference": "Hall KD (2010) Am J Physiol Endocrinol Metab 298:E449-E466",
-   "priority": 80.0,
    "dynamics": {
     "resting_metabolic_rate": "(205.0 + 22.0 * lean_mass + 3.2 * fat_mass) * thyroid_metabolic_factor * (1.0 + 0.13 * fever_c)",
     "neat_kcal": "7.5 * body_weight * neat_factor",
@@ -2830,9 +2955,9 @@
   },
   "tissue_partition": {
    "description": "扣除糖原储能和肌肉占比变化折算的瘦体重变化后，组织能量按分配比拆给瘦体重和脂肪，能量守恒，瘦体重能量密度 1800 kcal/kg，脂肪 9400 kcal/kg。",
+   "priority": 75,
    "step_unit": "day",
    "reference": "Hall KD et al. (2011) Lancet 378:826-837",
-   "priority": 75.0,
    "dynamics": {
     "tissue_energy_kcal": "energy_balance * step - 4000.0 * glycogen_delta_kg",
     "lean_partition_fraction": "max(0.0, min(0.95, 1.99 / (1.99 + fat_mass) * lean_partition_multiplier))",
@@ -2845,21 +2970,21 @@
   },
   "body_metrics": {
    "description": "体重、体质指数、体脂率、腰围由各组分直接算出，内脏脂肪向由总脂肪等决定的目标松弛，时间常数 30 天。",
+   "priority": 70,
    "step_unit": "day",
    "reference": "World Health Organization 体质指数定义，腰围由体质指数与内脏脂肪估算，估算系数为本模型设定",
-   "priority": 70.0,
    "dynamics": {
     "body_weight": "fat_mass + lean_mass + 4.0 * glycogen_kg + ecf_excess_l",
     "bmi": "body_weight / (height_m * height_m)",
     "body_fat_pct": "100.0 * fat_mass / body_weight",
-    "visceral_fat_kg": "visceral_fat_kg + (fat_mass * max(0.04, min(0.4, 0.11 - 0.04 * sex_female + 0.015 * meno + 0.0035 * (fat_mass - fat_ref) + 0.05 * (cortisol - 1.0) + 0.003 * (age_years - 35.0) - 0.04 * (min(1.0, aerobic_min / 45.0) - 0.44) + 0.03 * (1.0 - insulin_sensitivity))) - visceral_fat_kg) * (1.0 - exp(-step / 30.0))",
+    "visceral_fat_kg": "visceral_fat_kg + (fat_mass * max(0.04, min(0.40, 0.11 - 0.04 * sex_female + 0.015 * meno + 0.0035 * (fat_mass - fat_ref) + 0.05 * (cortisol - 1.0) + 0.003 * (age_years - 35.0) - 0.04 * (min(1.0, aerobic_min / 45.0) - 0.44) + 0.03 * (1.0 - insulin_sensitivity))) - visceral_fat_kg) * (1.0 - exp(-step / 30.0))",
     "waist_cm": "33.0 + 2.1 * bmi + 0.8 * visceral_fat_kg"
    }
   },
   "protein_and_anabolic_drive": {
    "description": "蛋白摄入按体重折算，合成代谢评分和分配比乘数据此更新。",
+   "priority": 33,
    "reference": "Cahill GF (1970) N Engl J Med 282:668-675",
-   "priority": 33.0,
    "dynamics": {
     "protein_g_per_kg": "absorbed_protein_g / body_weight",
     "anabolic_score": "max(-2.0, min(2.0, 0.9 * (min(1.5, resistance_min / 30.0) - 0.167) + 0.35 * (min(1.8, protein_g_per_kg) - 1.4) + 0.5 * (testosterone - 1.0) + 0.3 * (igf1 - 1.0) - 0.5 * (cortisol - 1.0)))",
@@ -2868,53 +2993,143 @@
   },
   "muscle_dynamics": {
    "description": "肌肉占比向目标松弛，时间常数 70 天，肌肉量和肌力随之更新。",
+   "priority": 32,
    "step_unit": "day",
    "reference": "Morton RW et al. (2018) Br J Sports Med 52:376-384，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 32.0,
    "dynamics": {
-    "muscle_fraction": "muscle_fraction + (max(0.3, min(0.56, 0.5 + 0.035 * (min(1.5, resistance_min / 30.0) - 0.167) + 0.01 * (min(1.6, protein_g_per_kg) - 1.4) + 0.03 * (testosterone - 1.0) + 0.03 * (igf1 - 1.0) - 0.03 * (cortisol - 1.0) - 0.004 * log(max(0.1, crp)) - 0.0007 * (age_years - 35.0) - 0.015 * (max(0.0, 1.0 - (aerobic_min + resistance_min) / 30.0) - 0.167) - 0.03 * max(0.0, -energy_balance_ma - 500.0) / 1500.0)) - muscle_fraction) * (1.0 - exp(-step / 70.0))",
+    "muscle_fraction": "muscle_fraction + (max(0.30, min(0.56, 0.50 + 0.035 * (min(1.5, resistance_min / 30.0) - 0.167) + 0.010 * (min(1.6, protein_g_per_kg) - 1.4) + 0.03 * (testosterone - 1.0) + 0.03 * (igf1 - 1.0) - 0.03 * (cortisol - 1.0) - 0.004 * log(max(0.1, crp)) - 0.0007 * (age_years - 35.0) - 0.015 * (max(0.0, 1.0 - (aerobic_min + resistance_min) / 30.0) - 0.167) - 0.03 * max(0.0, -energy_balance_ma - 500.0) / 1500.0)) - muscle_fraction) * (1.0 - exp(-step / 70.0))",
     "muscle_mass": "lean_mass * muscle_fraction",
     "muscle_strength": "muscle_strength + (max(0.2, min(2.5, (muscle_mass / musc_ref) ** 0.67 * (1.0 + 0.25 * (min(1.5, resistance_min / 30.0) - 0.167)) * (1.0 - 0.0045 * max(0.0, age_years - 35.0)) * (1.0 - 0.3 * (fatigue_index - 0.15)))) - muscle_strength) * (1.0 - exp(-step / 25.0))"
    }
   },
   "bone_and_vitamin_d": {
    "description": "骨密度向由负重、抗阻训练、维生素 D、皮质醇、睾酮、能量不足、吸烟酒精和年龄决定的目标松弛，时间常数 300 天，维生素 D 向由饮食质量和肥胖决定的目标松弛，时间常数 30 天。",
+   "priority": 31,
    "step_unit": "day",
    "reference": "Weaver CM et al. (2016) Osteoporos Int 27:1281-1386；Holick MF et al. (2011) J Clin Endocrinol Metab 96:1911-1930，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 31.0,
    "dynamics": {
     "vitamin_d": "vitamin_d + (max(5.0, min(80.0, 30.0 + 8.0 * (diet_quality_eff - 0.6) - 0.5 * (bmi - 24.9))) - vitamin_d) * (1.0 - exp(-step / 30.0))",
-    "bone_density": "bone_density + (max(0.6, min(1.5, 1.2 - 0.12 * sex_female - 0.1 * meno + 0.03 * (min(1.5, resistance_min / 30.0) - 0.167) + 0.02 * (min(1.0, aerobic_min / 60.0) - 0.33) + 0.002 * (body_weight - wt_ref) + 0.05 * (vitamin_d - 30.0) / 30.0 - 0.05 * (cortisol - 1.0) + 0.08 * (testosterone - 1.0) - 0.06 * max(0.0, -energy_balance_ma - 300.0) / 1500.0 - 0.0008 * min(30.0, smoking_cigs) - 0.0008 * max(0.0, alcohol_g - 30.0) - 0.003 * (age_years - 35.0))) - bone_density) * (1.0 - exp(-step / 300.0))"
+    "bone_density": "bone_density + (max(0.6, min(1.5, 1.20 - 0.12 * sex_female - 0.10 * meno + 0.03 * (min(1.5, resistance_min / 30.0) - 0.167) + 0.02 * (min(1.0, aerobic_min / 60.0) - 0.33) + 0.0020 * (body_weight - wt_ref) + 0.05 * (vitamin_d - 30.0) / 30.0 - 0.05 * (cortisol - 1.0) + 0.08 * (testosterone - 1.0) - 0.06 * max(0.0, -energy_balance_ma - 300.0) / 1500.0 - 0.0008 * min(30.0, smoking_cigs) - 0.0008 * max(0.0, alcohol_g - 30.0) - 0.0030 * (age_years - 35.0))) - bone_density) * (1.0 - exp(-step / 300.0))"
    }
   },
   "lung_function_decline": {
    "description": "肺功能储备每年下降 0.70 percent，对应健康成人每年约 25 至 30 mL，吸烟每日 20 支时额外下降 0.7 percent，最多计 3 包。",
+   "priority": 35,
    "step_unit": "day",
    "reference": "Fletcher C, Peto R (1977) BMJ 1:1645-1648",
-   "priority": 35.0,
    "dynamics": {
-    "lung_reserve_pct": "lung_reserve_pct - (0.7 + 0.7 * min(3.0, smoking_cigs / 20.0)) / 365.0 * step"
+    "lung_reserve_pct": "lung_reserve_pct - (0.70 + 0.7 * min(3.0, smoking_cigs / 20.0)) / 365.0 * step"
    }
   },
   "airway_and_gas_exchange": {
    "description": "气道炎症向由吸烟和感染决定的目标松弛，时间常数 14 天，一秒用力呼气量、血氧和呼吸频率由当前状态直接算出。",
+   "priority": 34,
    "step_unit": "day",
    "reference": "Fletcher C, Peto R (1977) BMJ 1:1645-1648，机制依据，时间常数与系数为设定值，未校准",
-   "priority": 34.0,
    "dynamics": {
     "airway_inflammation": "airway_inflammation + (0.1 + 0.9 * min(1.0, smoking_cigs / 20.0) + 0.4 * min(2.0, infection_load) - airway_inflammation) * (1.0 - exp(-step / 14.0))",
     "fev1_pct": "max(10.0, lung_reserve_pct - 2.5 * (airway_inflammation - 0.1) - 0.6 * max(0.0, bmi - 30.0))",
     "spo2": "max(60.0, min(100.0, 98.0 - 0.04 * (100.0 - fev1_pct) - 2.5 * min(1.0, infection_load) - 0.05 * max(0.0, bmi - 35.0)))",
     "respiratory_rate": "max(8.0, min(40.0, 14.0 + 1.0 * fever_c + 0.08 * (100.0 - fev1_pct) + 0.3 * max(0.0, bmi - 30.0)))"
    }
+  },
+  "food_in": {
+   "description": "Food in shares of a day's need becomes the energy intake the body models read.",
+   "priority": 9000,
+   "dynamics": {
+    "energy_intake": "food_intake * kcal_per_day_need"
+   }
+  },
+  "readouts": {
+   "description": "Indices of the body models scaled to readouts from 0 to 1.",
+   "priority": -9000,
+   "dynamics": {
+    "fatigue": "min(1, max(0, (fatigue_index - 0.15) / (1.0 - 0.15)))",
+    "hydration_deficit": "min(1, max(0, (hydration_index - 1.0) / (0.7 - 1.0)))"
+   }
+  },
+  "past_yet_readouts": {
+   "description": "Scale body state into the normalized burdens consumed by Past-yet.",
+   "priority": -9001,
+   "dynamics": {
+    "infection_burden": "max(enteric_burden, tb_burden, malaria_burden, helminth_burden, wound_burden, epidemic_burden)",
+    "energy_deficit": "min(1, max(0, -energy_balance / 1500.0))",
+    "injury_burden": "wound_burden",
+    "mobility_loss": "min(1, max(0, (1.0 - muscle_strength) / 0.5))",
+    "psychological_strain": "min(1, max(0, sympathetic_tone - 1.0))",
+    "oxygen_deficit": "min(1, max(0, (98.0 - spo2) / 13.0))",
+    "nutrient_deficit": "max(0, 1.0 - min(vitc_pool, thiamine_pool, iodine_pool))"
+   }
   }
  },
+ "references": [
+  {
+   "citation": "Polidori D et al. (2016) How strongly does appetite counter weight loss? Quantification of the feedback control of human energy intake. Obesity 24:2289-2295.",
+   "description": "减重后每减少一公斤脂肪食欲驱动增加约 95 kcal 每日，作为设定点饥饿系数的依据。"
+  },
+  {
+   "citation": "Cummings DE et al. (2002) Plasma ghrelin levels after diet-induced weight loss or gastric bypass surgery. N Engl J Med 346:1623-1630.",
+   "description": "节食后胃饥饿素升高，作为稳态饥饿驱动的方向依据。"
+  },
+  {
+   "citation": "Al Khatib HK et al. (2017) The effects of partial sleep deprivation on energy balance. Eur J Clin Nutr 71:614-624.",
+   "description": "部分睡眠剥夺使每日摄入平均增加约 385 kcal，作为睡眠债驱动幅度的量级依据。"
+  }
+ ],
  "simulation": {
   "step_size": {
-   "value": 1440,
+   "value": 30,
    "unit": "minute"
   },
   "start_date": "2026-01-01",
-  "end_date": "2027-01-01"
+  "end_date": "2026-01-31",
+  "output_variables": [
+   "fatigue",
+   "infection_burden",
+   "hydration_deficit",
+   "energy_deficit",
+   "injury_burden",
+   "mobility_loss",
+   "psychological_strain",
+   "oxygen_deficit",
+   "nutrient_deficit"
+  ],
+  "plans": [
+   {
+    "id": "default",
+    "regimens": [
+     {
+      "variable": "water_l",
+      "value": 2.0,
+      "delivery": "level"
+     },
+     {
+      "variable": "aerobic_min",
+      "value": 60,
+      "delivery": "level"
+     },
+     {
+      "variable": "sleep_hours",
+      "value": 8,
+      "delivery": "level"
+     },
+     {
+      "variable": "stress_load",
+      "value": 0.2,
+      "delivery": "level"
+     },
+     {
+      "variable": "injury_exposure",
+      "value": 0.05,
+      "delivery": "level"
+     },
+     {
+      "variable": "epidemic_pressure",
+      "value": 0,
+      "delivery": "level"
+     }
+    ]
+   }
+  ]
  }
 }

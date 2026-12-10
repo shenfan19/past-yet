@@ -1,0 +1,28 @@
+contract: 2
+model: traveler_stay@2
+slot: body
+description: >-
+  Game-owned mapping between Past-yet dispatch channels and the LM traveler's
+  body. The game keeps its employee roster, events, equipment and settlement
+  rules; this file records the model-side names and normalized readouts.
+subject:
+  overrides:
+    age_years: employee.age
+    sex_female: employee.gender
+inputs:
+  fluid_intake: {var: water_l, delivery: level, unit: L/day}
+  activity_load: {var: aerobic_min, delivery: level, unit: min/day}
+  sleep_duration: {var: sleep_hours, delivery: level, unit: h}
+  psychological_demand: {var: stress_load, delivery: level, unit: score}
+  injury_exposure: {var: injury_exposure, delivery: level, unit: score}
+  pathogen_exposure: {var: epidemic_pressure, delivery: level, unit: dose/day}
+readouts:
+  fatigue: fatigue
+  infection_burden: infection_burden
+  hydration_deficit: hydration_deficit
+  energy_deficit: energy_deficit
+  injury_burden: injury_burden
+  mobility_loss: mobility_loss
+  psychological_strain: psychological_strain
+  oxygen_deficit: oxygen_deficit
+  nutrient_deficit: nutrient_deficit
