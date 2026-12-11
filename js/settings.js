@@ -7,7 +7,9 @@ export function createSettings(D) {
     const raw = localStorage.getItem(C.storage_key);
     if (raw) {
       const saved = JSON.parse(raw);
-      for (const k of Object.keys(C.defaults)) if (k in saved && typeof saved[k] === typeof C.defaults[k]) values[k] = saved[k];
+      for (const k of Object.keys(C.defaults)) {
+        if (typeof saved[k] === typeof C.defaults[k] && (!C.options[k] || C.options[k].includes(saved[k]))) values[k] = saved[k];
+      }
     }
   } catch (e) { /* storage blocked or damaged, the defaults are used */ }
 

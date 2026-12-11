@@ -14,6 +14,8 @@ export function createSettingsPage(X) {
     const tracks = ctx.audio.tracks;
     const sfxButtons = Object.keys(P.sound.sfx).map((k) => `<button data-act="sfxtry" data-id="${k}">${esc(P.sound.sfx[k])}</button>`).join(' ');
     const cr = ctx.audio.credit;
+    const backendOpts = S.options.backend_provider.map((v) => `<option value="${v}" ${S.get('backend_provider') === v ? 'selected' : ''}>${esc(P.advanced['provider_' + v])}</option>`).join('');
+    const pack = ctx.backend.activePack();
     const body = {
       appearance: row(U.lang.label, X.langHtml()) + row(A.theme, `<select data-set="theme">${themeOpts}</select>`) + row(A.daynight, check('map_daynight'), A.daynight_note),
       sound: row(P.sound.music, `<button data-act="musictoggle">${esc(ctx.audio.state.playing ? U.music.pause : U.music.play)}</button> <span class="muted small">${esc(tracks[ctx.audio.state.index].composer + ' · ' + tracks[ctx.audio.state.index].title)}</span>`, P.sound.autostart)
@@ -29,8 +31,8 @@ export function createSettingsPage(X) {
         + row(P.data.defaults, `<button data-act="settingsreset">${esc(P.data.defaults)}</button>`)
         + row(P.data.reset, `<button class="ghost danger" data-act="reset">${esc(P.data.reset)}</button>`),
       advanced: `<h4>${esc(P.advanced.backend_h)}</h4>`
-        + row(P.advanced.provider, `<select data-backend disabled><option>${esc(P.advanced.provider_local)}</option><option>${esc(P.advanced.provider_remote)}</option></select>`, P.advanced.provider_note)
-        + row(P.advanced.engine, `<span>${esc(P.advanced.engine_value)}</span>`)
+        + row(P.advanced.provider, `<select data-backend aria-label="${esc(P.advanced.provider)}">${backendOpts}</select>`, P.advanced.provider_note)
+        + row(P.advanced.engine, `<span>${esc(pack ? `${pack.pack} · ${pack.name} ${pack.runtime_version}` : P.advanced.provider_builtin)}</span>`)
         + row(P.advanced.determinism, `<span>${esc(P.advanced.determinism_value)}</span>`),
     };
     const jumps = sections.map((k) => `<a class="wl" data-act="aboutjump" data-id="set-${k}">${esc(P[k].h)}</a>`).join(' · ');

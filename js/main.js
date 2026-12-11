@@ -43,7 +43,8 @@ document.documentElement.lang = localeTag(D.lang);
 const { app, version } = D.get('config.meta');
 document.title = `${app} · v${version}`;
 
-const backend = createLocalBackend(D);
+const settings = createSettings(D);
+const backend = createLocalBackend(D, undefined, () => settings.get('backend_provider'));
 backend.setGearSource((id) => (S && S.staff[id] && S.staff[id].gear) || []);
 
 const KEY = D.get('config.save.key');
@@ -234,7 +235,6 @@ async function load() {
 
 let S = await load();
 D.staffGrowth = (id) => S.staff[id]?.growth;
-const settings = createSettings(D);
 const ctx = {
   settings,
   audio: createAudio(D, settings),

@@ -10,7 +10,8 @@ import { officeStay, historicalDays } from './travel_time.js';
 import { participation } from './participation.js';
 import { LMCore } from '../lm/runtime/sim/index.js';
 
-export function createLocalBackend(D, core = new LMCore({ model: D.get('lm_model'), pack: D.get('lm_pack') })) {
+export function createLocalBackend(D, core = new LMCore({ model: D.get('lm_model'), pack: D.get('lm_pack') }), provider = () => 'pack') {
+  const packActive = () => provider() === 'pack' && D.get('config.body.enabled');
   const eras = {};
   for (const id of D.get('config.eras')) eras[id] = sim.compileEra(D.get('era_raw.' + id), D, id);
   // the place of an era: what its model says, and where the model is silent, what the card of its event says
@@ -158,13 +159,13 @@ export function createLocalBackend(D, core = new LMCore({ model: D.get('lm_model
     const ev = lightEvent(eventId);
     const off = D.get('config.channels.off');
     const live = Object.fromEntries(Object.entries(ev?.channels || {}).filter(([c]) => !off.includes(c)));
-    if (!staffId || !D.get('config.body.enabled')) return { base: live, left: live };
+    if (!staffId || !packActive()) return { base: live, left: live };
     const kit = sceneKit(staffId, items, favor);
     return { base: live, left: effectiveChannels(D, { channels: live }, staffId, kit.props, kit.carried.filter((id) => D.get('items.' + id).scene)) };
   };
   const eraStay = (id) => officeStay(D, info[id].vars[info[id].roles.stay].value);
   const travelHealth = (id, spec, stay, ev = lightEvent(id)) => {
-    if (!D.get('config.body.enabled') || !ev || !Object.keys(ev.channels || {}).length) return null;
+    if (!packActive() || !ev || !Object.keys(ev.channels || {}).length) return null;
     return runStay(D, core, ev, { staffId: spec.staffId, seed: spec.seed, ...sceneKit(spec.staffId, spec.items, spec.favor), historicalDays: historicalDays(D, stay) });
   };
   const evacuated = (health) => ({
@@ -307,6 +308,7 @@ export function createLocalBackend(D, core = new LMCore({ model: D.get('lm_model
   }
   const recallKeeps = (seed, share) => draw(seed, 'recall_keep', 0) < share;
   return {
+    activePack: () => packActive() ? core.hello() : null,
     // the star points of a full model with their guard flags, and the year of its place, for the record of an employee and the IF lines
     modelPoints: (id) => (eras[id] ? { points: eras[id].starPoints, year: info[id].raw.metadata.era.year } : null),
     runLight, lightStay, lightKitAllowed, lightPlanItems, pressureOf, eraStay, historicalDays: (days) => historicalDays(D, days), maxStars, luckFactor, recallRefused, recallKeeps,

@@ -1629,6 +1629,7 @@ export function createUI(D, ctx, DEV = false) {
   view.addEventListener('input', onInput);
   function onChange(ev) {
     const t = ev.target;
+    if (t.dataset.backend !== undefined) { ctx.settings.set('backend_provider', t.value); render(); return; }
     if (t.dataset.training) { office.setTraining(t.dataset.training, t.value); render(); return; }
     if (t.id === 'lang') { changeLang(t.value); return; }
     // the idle pause lives in the settings and is kept in the save with the clock, so it is handled here and not by the settings store

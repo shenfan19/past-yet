@@ -90,7 +90,7 @@ export function runStay(D, core, ev0, ctx) {
   for (const day of [...checks].sort((a, b) => a - b)) {
     const elapsed = day - prev;
     prev = day;
-    const handles = dayHandles(D, ev, day, carry, hello.handles, felt);
+    const handles = dayHandles(D, ev, day, carry, modes, felt);
     const writesFor = (daily, extra = {}) => [
       ...daily.flatMap((h) => {
         const spec = inputSpecs[h.concept];

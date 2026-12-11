@@ -69,7 +69,7 @@ const a = runStay(D, core, heavy, kit(staffIds[0]));
 const b = runStay(D, core, heavy, kit(staffIds[0]));
 if (!same(a, b)) err('the same stay twice gives different results');
 const hello = core.hello();
-for (const t of a.trace) for (const [r, x] of Object.entries(t.readouts)) if (r !== 'loneliness' && (!hello.readouts.includes(r) || !(x >= 0 && x <= 1))) err(`reading ${r}=${x} is out of the vocabulary or the range`);
+for (const t of a.trace) for (const [r, x] of Object.entries(t.readouts)) if (r !== 'loneliness' && (!Object.hasOwn(hello.outputs, r) || !(x >= 0 && x <= 1))) err(`reading ${r}=${x} is out of the vocabulary or the range`);
 
 // 3 pressure lowers the attributes of the days: the attributes whose carrier the channels push fall below the card on some day, and none rises above it
 const card = kit(staffIds[0]).stats;
