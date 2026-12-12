@@ -6,7 +6,7 @@
 
 ## 游玩
 
-[在浏览器游玩](https://www.pastyet.com/?lang=zh)。在 Windows 上，也可以安装 Python 3 后运行仓库中的 `run_game.cmd`，再打开 [本地游戏](http://127.0.0.1:8778/index.html?lang=zh)。
+[在浏览器游玩](https://www.pastyet.com/?lang=zh)。在 Windows 上，安装 Node.js 后运行仓库中的 `run_past-yet.cmd`，会自动打开 [本地游戏](http://127.0.0.1:8778/index.html?lang=zh)。
 
 ## 文档
 
